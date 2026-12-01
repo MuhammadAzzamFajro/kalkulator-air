@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AQUOS — Kalkulator &amp; Analisis Air Sekolah</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="aquos-body">
+  <!-- 1. Header -->
+  <header class="hero-header">
+    <div class="hero-waves" aria-hidden="true">
+      <svg class="wave-svg" viewBox="0 0 1440 48" preserveAspectRatio="none">
+        <path d="M0,24 C360,48 720,0 1080,24 C1260,36 1380,30 1440,24 L1440,48 L0,48 Z" fill="#F5F9FC" />
+      </svg>
+    </div>
+
+    <div class="fluid-wrap hero-inner">
+      <div class="hero-left">
+        <div class="brand-row">
+          <svg class="aquos-logo" viewBox="0 0 24 24" fill="none" width="22" height="22" aria-hidden="true">
+            <path d="M12 3C12 3 6.5 9.4 6.5 13.5C6.5 16.54 8.96 19 12 19C15.04 19 17.5 16.54 17.5 13.5C17.5 9.4 12 3 12 3Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
+            <path d="M9.5 14C10.7 13 11.8 14.8 13.2 13.9C14 13.4 14.5 13.8 15 13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <span class="aquos-wordmark">AQUOS</span>
+          <span class="brand-sep" aria-hidden="true">/</span>
+        </div>
+        <h1>Kalkulator &amp; Analisis Air Sekolah</h1>
+        <p class="hero-sub">Audit debit lapangan, pemodelan fungsi linear, dan simulasi penghematan air</p>
+      </div>
+
+      <div class="hero-actions">
+        <span class="badge-offline">
+          <span class="dot-live" aria-hidden="true"></span>
+          Offline Lokal
+        </span>
+        <button type="button" id="btnGuideModal" class="btn btn-hero">
+          Panduan Rumus
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- 2. Four KPI Cards (Strictly Label + Primary Value Only) -->
+    <section aria-label="Statistik Utama" class="fluid-wrap section-block fade-up" style="--delay:0ms">
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <span class="kpi-label">TOTAL KONSUMSI HARIAN</span>
+          <p class="kpi-value" id="kpiDailyTotal">0 L/hari</p>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">PROYEKSI BULANAN (22 HARI)</span>
+          <p class="kpi-value" id="kpiMonthlyTotal">0 m³/bln</p>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">PROYEKSI PENGGUNAAN</span>
+          <p class="kpi-value kpi-mono" id="kpiLinearEq">f(x) = 0x + 0</p>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">ESTIMASI TAGIHAN</span>
+          <p class="kpi-value" id="kpiCostTotal">Rp0/bln</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. Analysis Panels -->
+    <section aria-label="Analisis" class="fluid-wrap section-block fade-up" style="--delay:50ms">
+      <div class="analysis-grid">
+        <!-- Left: Deep Blue Gradient -->
+        <article class="analysis-panel panel-efficiency" id="schoolStatusCard">
+          <div class="panel-head">
+            <div>
+              <h2>Analisis Efisiensi Air</h2>
+              <p class="panel-sub">Evaluasi konsumsi berdasarkan total harian dan gradien</p>
+            </div>
+            <span class="status-pill" id="schoolStatusBadge">-</span>
+          </div>
+
+          <p class="panel-message" id="schoolStatusMessage">Memuat analisis...</p>
+
+          <div class="efficiency-meter" aria-hidden="true">
+            <div class="meter-track">
+              <span class="meter-seg seg-aman"></span>
+              <span class="meter-seg seg-waspada"></span>
+              <span class="meter-seg seg-boros"></span>
+            </div>
+            <div class="meter-labels">
+              <span>Efisien (&lt;8.000 L)</span>
+              <span>Waspada (8.000–15.000 L)</span>
+              <span>Boros (&gt;15.000 L)</span>
+            </div>
+          </div>
+
+          <div class="panel-note panel-note-ocean">
+            <span class="note-title">Interpretasi Gradien Fungsi Linear (m)</span>
+            <p id="gradientMeaningText">-</p>
+          </div>
+        </article>
+
+        <!-- Right: White/Pale Blue with Subtle Warm Accent -->
+        <article class="analysis-panel panel-wasteful">
+          <div class="panel-head">
+            <div>
+              <h2>Deteksi Fasilitas Terboros</h2>
+              <p class="panel-sub">Fasilitas dengan kontribusi konsumsi tertinggi</p>
+            </div>
+            <span class="status-pill status-boros" id="wastefulShareBadge">0%</span>
+          </div>
+
+          <div class="detected-facility">
+            <span class="detected-kicker">Konsumsi Tertinggi</span>
+            <h3 id="wastefulFacilityName">-</h3>
+            <p class="meta-text" id="wastefulFacilityMeta">-</p>
+          </div>
+
+          <div class="panel-note panel-note-light">
+            <span class="note-title">Rekomendasi Teknis &amp; Perilaku</span>
+            <p id="wastefulRecommendation">-</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. What-If Simulation (Pale Blue Band) -->
+    <section id="simSection" class="section-band section-pale fade-up" style="--delay:100ms" aria-label="Simulasi What-If">
+      <div class="fluid-wrap">
+        <div class="section-head">
+          <div>
+            <h2>Simulasi "Bagaimana-Jika" (What-If)</h2>
+            <p class="section-desc">Atur parameter penghematan dan amati dampaknya terhadap proyeksi konsumsi bulanan</p>
+          </div>
+          <button type="button" id="btnResetSim" class="btn btn-ghost">Reset</button>
+        </div>
+
+        <div class="sim-layout">
+          <!-- Left: Parameters -->
+          <div class="sim-params">
+            <p class="section-label">Parameter Simulasi</p>
+
+            <div class="preset-bar" role="group" aria-label="Skenario Uji">
+              <button type="button" class="btn-chip" data-preset="s1">Skenario 1: Keran Wudu -25%</button>
+              <button type="button" class="btn-chip" data-preset="s2">Skenario 2: Durasi -1 Menit</button>
+              <button type="button" class="btn-chip" data-preset="s3">Skenario 3: Kombinasi</button>
+            </div>
+
+            <div class="sim-controls">
+              <div class="ctrl-group">
+                <label for="simTargetCategory">Target Kategori Fasilitas</label>
+                <select id="simTargetCategory">
+                  <option value="Semua">Semua Fasilitas Sekolah</option>
+                  <option value="Wudu">Khusus Kategori: Wudu</option>
+                  <option value="Toilet">Khusus Kategori: Toilet</option>
+                  <option value="Cuci Tangan">Khusus Kategori: Cuci Tangan</option>
+                  <option value="Taman">Khusus Kategori: Taman</option>
+                  <option value="Kantin">Khusus Kategori: Kantin</option>
+                  <option value="Lainnya">Khusus Kategori: Lainnya</option>
+                </select>
+              </div>
+
+              <div class="ctrl-group">
+                <div class="ctrl-row">
+                  <label for="simDebitRange">Reduksi Debit Keran</label>
+                  <span class="ctrl-badge" id="simDebitValue">0%</span>
+                </div>
+                <input type="range" id="simDebitRange" min="0" max="60" step="1" value="0" />
+                <div class="range-labels"><span>0%</span><span>25%</span><span>60%</span></div>
+              </div>
+
+              <div class="ctrl-group">
+                <div class="ctrl-row">
+                  <label for="simDurationRange">Pengurangan Durasi</label>
+                  <span class="ctrl-badge" id="simDurationValue">0.0 menit</span>
+                </div>
+                <input type="range" id="simDurationRange" min="0" max="5" step="0.1" value="0" />
+                <div class="range-labels"><span>0 mnt</span><span>1 mnt</span><span>5 mnt</span></div>
+                <p class="hint-text" id="durationClampHint" hidden>
+                  Durasi fasilitas yang terlalu kecil otomatis dibatasi minimal 0.1 menit.
+                </p>
+              </div>
+
+              <div class="ctrl-row-3">
+                <div class="ctrl-group">
+                  <label for="inputConstC">Kebocoran c (L)</label>
+                  <input type="number" id="inputConstC" min="0" step="10" value="0" />
+                </div>
+                <div class="ctrl-group">
+                  <label for="inputTariff">Tarif (Rp/m³)</label>
+                  <input type="number" id="inputTariff" min="0" step="500" value="5000" />
+                </div>
+                <div class="ctrl-group">
+                  <label for="inputTankCap">Tandon (L)</label>
+                  <input type="number" id="inputTankCap" min="100" step="500" value="5000" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Deep Blue Gradient Results Panel -->
+          <div class="sim-results">
+            <div class="sim-results-head">
+              <p class="section-label">Hasil Simulasi</p>
+              <span class="sim-live-label">Real-Time</span>
+            </div>
+            <div class="sim-grid">
+              <div class="sim-metric">
+                <span>Air Bulanan Awal</span>
+                <strong id="simInitMonth">0.00 m³</strong>
+              </div>
+              <div class="sim-metric">
+                <span>Air Bulanan Baru</span>
+                <strong id="simNewMonth">0.00 m³</strong>
+              </div>
+              <div class="sim-metric">
+                <span>Tagihan Awal/Bulan</span>
+                <strong id="simInitCost">Rp 0</strong>
+              </div>
+              <div class="sim-metric">
+                <span>Tagihan Baru/Bulan</span>
+                <strong id="simNewCost">Rp 0</strong>
+              </div>
+              <div class="sim-metric sim-highlight">
+                <span>Penghematan</span>
+                <strong id="simSavingsPct">0.0% (0.00 m³)</strong>
+              </div>
+              <div class="sim-metric sim-highlight">
+                <span>Hemat Biaya/Bulan</span>
+                <strong id="simSavingsCost">Rp 0</strong>
+              </div>
+            </div>
+            <p class="sim-tank-note" id="simTankCompare">Isi ulang tandon (5.000 L): 0,0×/hari → 0,0×/hari</p>
+            <div class="sim-actions">
+              <span class="valid-badge" id="simValidStatus">Status Output: Valid</span>
+              <button type="button" id="btnRecordScenario" class="btn btn-sim-record">+ Catat ke Tabel Uji</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Water Consumption Chart (Clean White Section) -->
+    <section class="section-band section-white fade-up" style="--delay:150ms" aria-label="Visualisasi">
+      <div class="fluid-wrap">
+        <div class="section-head">
+          <div>
+            <h2>Visualisasi Konsumsi Air</h2>
+            <p class="section-desc">Perbandingan volume air antarfasilitas dan proyeksi fungsi linear 22 hari efektif</p>
+          </div>
+          <div class="tab-group" role="tablist">
+            <button type="button" class="tab-pill active" data-chart-tab="bar" role="tab"
+              aria-selected="true">Perbandingan Fasilitas</button>
+            <button type="button" class="tab-pill" data-chart-tab="linear" role="tab" aria-selected="false">Grafik f(x) =
+              mx + c</button>
+          </div>
+        </div>
+
+        <div class="chart-stage">
+          <div id="barChartWrapper" class="chart-wrap">
+            <canvas id="facilityBarChart" width="1120" height="360"
+              aria-label="Grafik perbandingan konsumsi air antarfasilitas"></canvas>
+            <div id="barChartTooltip" class="chart-tooltip" hidden></div>
+            <div class="chart-legend">
+              <span><i class="sw sw-ocean"></i> Konsumsi Awal (L/hari)</span>
+              <span><i class="sw sw-cyan"></i> Setelah Simulasi (L/hari)</span>
+            </div>
+          </div>
+          <div id="linearChartWrapper" class="chart-wrap" hidden>
+            <canvas id="linearModelChart" width="1120" height="360"
+              aria-label="Grafik fungsi linear akumulasi air selama 22 hari"></canvas>
+            <div id="linearChartTooltip" class="chart-tooltip" hidden></div>
+            <div class="chart-legend">
+              <span><i class="sw sw-ocean"></i> <span id="legendBaseEq">Baseline: f(x) = 0x</span></span>
+              <span><i class="sw sw-cyan"></i> <span id="legendSimEq">Simulasi: f(x) = 0x</span></span>
+            </div>
+          </div>
+        </div>
+        <p class="chart-caption" id="chartCaption">
+          Menampilkan perbandingan volume air harian (V = Q × t × f × n) pada setiap fasilitas sekolah.
+        </p>
+      </div>
+    </section>
+
+    <!-- 5b. Konversi Biaya Tagihan (PDAM & Finansial) -->
+    <section class="fluid-wrap section-block fade-up" style="--delay:175ms" aria-label="Konversi Biaya Tagihan">
+      <div class="surface-box billing-box">
+        <div class="billing-grid">
+          <div class="billing-input-col">
+            <span class="billing-kicker">PDAM &amp; Finansial</span>
+            <h2>Konversi Biaya Tagihan</h2>
+            <div class="ctrl-group">
+              <label for="billTariffInput">Tarif per m³ (Rupiah)</label>
+              <input type="number" id="billTariffInput" min="0" step="500" value="5000" />
+              <p class="billing-hint">Standar tarif PDAM kelompok sosial/sekolah.</p>
+            </div>
+          </div>
+
+          <div class="billing-rows">
+            <div class="billing-row">
+              <span>Volume Harian</span>
+              <strong id="billDailyVol">0 L/hari</strong>
+            </div>
+            <div class="billing-row">
+              <span>Volume Bulanan (22 hari)</span>
+              <strong id="billMonthlyVol">0,00 m³</strong>
+            </div>
+            <div class="billing-row billing-row-primary">
+              <span>Estimasi Tagihan Bulanan</span>
+              <strong id="billMonthlyCost">Rp 0</strong>
+            </div>
+            <div class="billing-row">
+              <span>Proyeksi Tagihan Tahunan</span>
+              <strong id="billYearlyCost">Rp 0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. School Water Facility Data Table -->
+    <section id="facilitySection" class="fluid-wrap section-block fade-up" style="--delay:200ms" aria-label="Manajemen Fasilitas">
+      <div class="surface-box">
+        <div class="section-head">
+          <div>
+            <h2>Data Fasilitas Air Sekolah</h2>
+            <p class="section-desc">Dataset <code>dataFasilitasAir</code> hasil audit lapangan</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <input type="search" id="searchInput" class="input-search" placeholder="Cari fasilitas"
+            aria-label="Cari nama fasilitas" />
+          <select id="filterCategory" aria-label="Filter kategori fasilitas">
+            <option value="Semua">Semua Kategori</option>
+            <option value="Wudu">Wudu</option>
+            <option value="Toilet">Toilet</option>
+            <option value="Cuci Tangan">Cuci Tangan</option>
+            <option value="Taman">Taman</option>
+            <option value="Kantin">Kantin</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+          <button type="button" id="btnToggleForm" class="btn btn-primary">+ Tambah Fasilitas</button>
+          <button type="button" id="btnResetDefaultData" class="btn btn-outline">Reset Data Awal</button>
+        </div>
+
+        <!-- Form -->
+        <form id="facilityForm" class="facility-form" hidden novalidate>
+          <div class="form-head">
+            <h3 id="formTitle">Tambah Titik Fasilitas Air</h3>
+            <button type="button" id="btnCancelForm" class="btn btn-ghost btn-sm">Tutup</button>
+          </div>
+
+          <input type="hidden" id="editFacilityId" value="" />
+
+          <div class="form-block">
+            <p class="form-block-title">Identitas Fasilitas</p>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="fieldName">Nama &amp; Lokasi <span class="req">*</span></label>
+                <input type="text" id="fieldName" placeholder="misal: Keran Wudu Putri" required />
+              </div>
+              <div class="field">
+                <label for="fieldCategory">Kategori <span class="req">*</span></label>
+                <select id="fieldCategory" required>
+                  <option value="Wudu">Wudu</option>
+                  <option value="Toilet">Toilet</option>
+                  <option value="Cuci Tangan">Cuci Tangan</option>
+                  <option value="Taman">Taman</option>
+                  <option value="Kantin">Kantin</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-block debit-helper-block">
+            <div class="debit-helper-head">
+              <p class="form-block-title">Asisten Ukur Debit (Opsional)</p>
+              <span class="meta-text"><code>Q = (V ÷ t) × 60</code></span>
+            </div>
+            <div class="debit-helper-row">
+              <div class="field">
+                <label for="helperVolume">Volume Wadah (L)</label>
+                <input type="number" id="helperVolume" min="0.1" step="0.1" value="1" />
+              </div>
+              <div class="field">
+                <label for="helperSeconds">Waktu (detik)</label>
+                <input type="number" id="helperSeconds" min="0.1" step="0.1" placeholder="10" />
+              </div>
+              <button type="button" id="btnCalcDebit" class="btn btn-secondary">Hitung Debit</button>
+            </div>
+          </div>
+
+          <div class="form-block">
+            <p class="form-block-title">Parameter Konsumsi</p>
+            <div class="form-row-4">
+              <div class="field">
+                <label for="fieldDebit">Debit Q (L/mnt) <span class="req">*</span></label>
+                <input type="number" id="fieldDebit" min="0.01" step="0.1" placeholder="6.0" required />
+              </div>
+              <div class="field">
+                <label for="fieldDuration">Durasi t (mnt/org) <span class="req">*</span></label>
+                <input type="number" id="fieldDuration" min="0.01" step="0.1" placeholder="2.5" required />
+              </div>
+              <div class="field">
+                <label for="fieldFrequency">Frekuensi f (kali/hr) <span class="req">*</span></label>
+                <input type="number" id="fieldFrequency" min="1" step="1" placeholder="2" required />
+              </div>
+              <div class="field">
+                <label for="fieldUsers">Pengguna n (org/hr) <span class="req">*</span></label>
+                <input type="number" id="fieldUsers" min="1" step="1" placeholder="180" required />
+              </div>
+            </div>
+          </div>
+
+          <p class="form-error" id="formError" role="alert" hidden></p>
+          <div class="form-foot">
+            <button type="submit" id="btnSubmitForm" class="btn btn-primary">Simpan Fasilitas</button>
+          </div>
+        </form>
+
+        <!-- Table -->
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama Fasilitas &amp; Lokasi</th>
+                <th>Kategori</th>
+                <th class="num">Debit Q<br /><small>(L/mnt)</small></th>
+                <th class="num">Durasi t<br /><small>(mnt/org)</small></th>
+                <th class="num">Frek. f<br /><small>(kali/hr)</small></th>
+                <th class="num">Pengguna n<br /><small>(org/hr)</small></th>
+                <th class="num">Volume Harian<br /><small>V = Q×t×f×n (L)</small></th>
+                <th class="num">Porsi</th>
+                <th class="num">Biaya/Bln<br /><small>(Rp)</small></th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="facilityTableBody"></tbody>
+            <tfoot id="facilityTableFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Scenario Testing Table -->
+    <section class="fluid-wrap section-block fade-up" style="--delay:250ms" aria-label="Log Skenario">
+      <div class="surface-box">
+        <div class="section-head">
+          <div>
+            <h2>Catatan Pengujian Skenario </h2>
+            <p class="section-desc">Rekap hasil uji simulasi untuk laporan</p>
+          </div>
+          <button type="button" id="btnClearLog" class="btn btn-ghost btn-sm">Kosongkan</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Skenario Pengujian</th>
+                <th>Parameter Diubah</th>
+                <th class="num">Awal (m³)</th>
+                <th class="num">Baru (m³)</th>
+                <th class="num">Hemat (%)</th>
+                <th class="num">Hemat Biaya</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="scenarioLogBody">
+              <tr>
+                <td colspan="8" class="empty-cell">
+                  <div class="empty-state">
+                    <svg viewBox="0 0 40 40" fill="none" width="36" height="36" aria-hidden="true">
+                      <path d="M20 7C20 7 12.5 15.6 12.5 21.5C12.5 25.64 15.86 29 20 29C24.14 29 27.5 25.64 27.5 21.5C27.5 15.6 20 7 20 7Z" stroke="#1676B9" stroke-width="1.6" stroke-linejoin="round" />
+                    </svg>
+                    <p>Belum ada skenario yang dicatat. Pilih skenario pada panel Simulasi What-If lalu klik <strong>+ Catat ke Tabel Uji</strong>.</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Water Conservation Tips (Pale Blue Section) -->
+    <section class="section-band section-pale tips-band fade-up" style="--delay:300ms" aria-label="Tips Penghematan Air">
+      <div class="fluid-wrap">
+        <div class="section-head">
+          <div>
+            <h2>Tips Penghematan &amp; Audit Air Sekolah</h2>
+            <p class="section-desc">Langkah praktis konservasi air untuk penerapan hasil simulasi di sekolah</p>
+          </div>
+        </div>
+        <div class="tips-grid">
+          <article class="tip-item">
+            <span class="tip-num">01 — Wudu</span>
+            <h3>Optimasi Bukaan Keran</h3>
+            <p>Pasang aerator atau atur bukaan keran untuk mengurangi debit keran tanpa mengganggu kenyamanan.</p>
+          </article>
+
+          <article class="tip-item">
+            <span class="tip-num">02 — Toilet &amp; Pipa</span>
+            <h3>Cegah Kebocoran Mikro</h3>
+            <p>Deteksi kebocoran mikro dan periksa katup pelampung toilet secara berkala.</p>
+          </article>
+
+          <article class="tip-item">
+            <span class="tip-num">03 — Cuci Tangan &amp; Taman</span>
+            <h3>Keran Tekan &amp; Jadwal Siram</h3>
+            <p>Gunakan keran tekan dan jadwal penyiraman yang efisien.</p>
+          </article>
+
+          <article class="tip-item">
+            <span class="tip-num">04 — Audit </span>
+            <h3>Validasi Pengukuran Lapangan</h3>
+            <p>Ukur debit secara langsung menggunakan gelas ukur atau stopwatch untuk memvalidasi hasil simulasi.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 9. Full-Width Footer -->
+  <footer class="aquos-footer">
+    <div class="footer-waves" aria-hidden="true">
+      <svg class="wave-svg" viewBox="0 0 1440 36" preserveAspectRatio="none">
+        <path d="M0,18 C360,36 720,0 1080,18 C1260,27 1380,22 1440,18 L1440,36 L0,36 Z" fill="#F1F8FC" />
+      </svg>
+    </div>
+    <div class="fluid-wrap footer-inner">
+      <div class="footer-brand">
+        <svg viewBox="0 0 24 24" fill="none" width="18" height="18" aria-hidden="true">
+          <path d="M12 3C12 3 6.5 9.4 6.5 13.5C6.5 16.54 8.96 19 12 19C15.04 19 17.5 16.54 17.5 13.5C17.5 9.4 12 3 12 3Z" stroke="#DCEFFA" stroke-width="1.6" />
+        </svg>
+        <strong>AQUOS</strong>
+        <span>— Kalkulator &amp; Analisis Air Sekolah (HTML, CSS &amp; JavaScript Lokal)</span>
+      </div>
+      <p class="footer-meta">1 m³ = 1.000 Liter · 22 Hari Efektif Sekolah/Bulan</p>
+    </div>
+  </footer>
+
+  <!-- Modal Panduan Rumus -->
+  <div id="guideModal" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+      <div class="modal-head">
+        <h2 id="guideModalTitle">Rumus &amp; Aturan Teknis</h2>
+        <button type="button" id="btnCloseGuide" class="btn btn-ghost btn-sm" aria-label="Tutup">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div class="guide-item">
+          <h3>1. Pengukuran Debit (IPAS)</h3>
+          <p><code>Q = [ Volume (L) ÷ Waktu (detik) ] × 60</code> → Liter/menit</p>
+        </div>
+        <div class="guide-item">
+          <h3>2. Pemodelan Matematis</h3>
+          <ul>
+            <li><strong>Volume Harian:</strong> <code>V = Q × t × f × n</code></li>
+            <li><strong>Total Harian:</strong> <code>V_total = Σ V</code></li>
+            <li><strong>Bulanan:</strong> <code>V_bulan = (V_total × 22) ÷ 1.000</code> m³</li>
+            <li><strong>Fungsi Linear:</strong> <code>f(x) = mx + c</code>, m = V_total, x = hari efektif</li>
+          </ul>
+        </div>
+        <div class="guide-item">
+          <h3>3. Konversi Biaya &amp; Kapasitas Tandon</h3>
+          <ul>
+            <li><strong>Estimasi Tagihan:</strong> <code>Biaya = V_bulan (m³) × Tarif (Rp/m³)</code></li>
+            <li><strong>Isi Ulang Tandon:</strong> <code>Frekuensi = V_total (L/hari) ÷ Kapasitas Tandon (L)</code></li>
+          </ul>
+        </div>
+        <div class="guide-item">
+          <h3>4. Struktur Data (Informatika)</h3>
+          <p><code>dataFasilitasAir</code> = Array of Objects, diolah dengan <code>for...of</code>, <code>filter</code>,
+            dan <code>if-else</code>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
