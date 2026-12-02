@@ -200,6 +200,9 @@ const el = {
    ========================================================================== */
 
 function safeNonNegative(value, fallback = 0) {
+  if (value === "" || value === null || value === undefined) {
+    return fallback;
+  }
   const num = Number(value);
   if (!Number.isFinite(num) || num < 0) {
     return fallback;

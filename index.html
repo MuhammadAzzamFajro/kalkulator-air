@@ -21,8 +21,11 @@
       <div class="hero-left">
         <div class="brand-row">
           <svg class="aquos-logo" viewBox="0 0 24 24" fill="none" width="22" height="22" aria-hidden="true">
-            <path d="M12 3C12 3 6.5 9.4 6.5 13.5C6.5 16.54 8.96 19 12 19C15.04 19 17.5 16.54 17.5 13.5C17.5 9.4 12 3 12 3Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
-            <path d="M9.5 14C10.7 13 11.8 14.8 13.2 13.9C14 13.4 14.5 13.8 15 13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <path
+              d="M12 3C12 3 6.5 9.4 6.5 13.5C6.5 16.54 8.96 19 12 19C15.04 19 17.5 16.54 17.5 13.5C17.5 9.4 12 3 12 3Z"
+              stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
+            <path d="M9.5 14C10.7 13 11.8 14.8 13.2 13.9C14 13.4 14.5 13.8 15 13.5" stroke="currentColor"
+              stroke-width="1.5" stroke-linecap="round" />
           </svg>
           <span class="aquos-wordmark">AQUOS</span>
           <span class="brand-sep" aria-hidden="true">/</span>
@@ -122,593 +125,605 @@
     </section>
 
     <!-- ==================== DATA FASILITAS ==================== -->
-    <section id="facilitySection" class="fluid-wrap section-block fade-up page-section" data-pages="overview,fasilitas" aria-label="Manajemen Fasilitas">
-        <div class="surface-box">
-          <div class="section-head">
-            <div>
-              <h2>Data Fasilitas Air Sekolah</h2>
-              <p class="section-desc">Dataset <code>dataFasilitasAir</code> hasil audit lapangan</p>
-            </div>
-          </div>
-
-          <div class="toolbar">
-            <input type="search" id="searchInput" class="input-search" placeholder="Cari fasilitas"
-              aria-label="Cari nama fasilitas" />
-            <select id="filterCategory" aria-label="Filter kategori fasilitas">
-              <option value="Semua">Semua Kategori</option>
-              <option value="Wudu">Wudu</option>
-              <option value="Toilet">Toilet</option>
-              <option value="Cuci Tangan">Cuci Tangan</option>
-              <option value="Taman">Taman</option>
-              <option value="Kantin">Kantin</option>
-              <option value="Lainnya">Lainnya</option>
-            </select>
-            <button type="button" id="btnToggleForm" class="btn btn-primary">+ Tambah Fasilitas</button>
-            <button type="button" id="btnResetDefaultData" class="btn btn-outline">Reset Data Awal</button>
-          </div>
-
-          <form id="facilityForm" class="facility-form" hidden novalidate>
-            <div class="form-head">
-              <h3 id="formTitle">Tambah Titik Fasilitas Air</h3>
-              <button type="button" id="btnCancelForm" class="btn btn-ghost btn-sm">Tutup</button>
-            </div>
-
-            <input type="hidden" id="editFacilityId" value="" />
-
-            <div class="form-block">
-              <p class="form-block-title">Identitas Fasilitas</p>
-              <div class="form-row-2">
-                <div class="field">
-                  <label for="fieldName">Nama &amp; Lokasi <span class="req">*</span></label>
-                  <input type="text" id="fieldName" placeholder="misal: Keran Wudu Putri" required />
-                </div>
-                <div class="field">
-                  <label for="fieldCategory">Kategori <span class="req">*</span></label>
-                  <select id="fieldCategory" required>
-                    <option value="Wudu">Wudu</option>
-                    <option value="Toilet">Toilet</option>
-                    <option value="Cuci Tangan">Cuci Tangan</option>
-                    <option value="Taman">Taman</option>
-                    <option value="Kantin">Kantin</option>
-                    <option value="Lainnya">Lainnya</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <div class="form-block debit-helper-block">
-              <div class="debit-helper-head">
-                <p class="form-block-title">Asisten Ukur Debit (Opsional)</p>
-                <span class="meta-text"><code>Q = (V ÷ t) × 60</code></span>
-              </div>
-              <div class="debit-helper-row">
-                <div class="field">
-                  <label for="helperVolume">Volume Wadah (L)</label>
-                  <input type="number" id="helperVolume" min="0.1" step="0.1" value="1" />
-                </div>
-                <div class="field">
-                  <label for="helperSeconds">Waktu (detik)</label>
-                  <input type="number" id="helperSeconds" min="0.1" step="0.1" placeholder="10" />
-                </div>
-                <button type="button" id="btnCalcDebit" class="btn btn-secondary">Hitung Debit</button>
-              </div>
-            </div>
-
-            <div class="form-block">
-              <p class="form-block-title">Parameter Konsumsi</p>
-              <div class="form-row-4">
-                <div class="field">
-                  <label for="fieldDebit">Debit Q (L/mnt) <span class="req">*</span></label>
-                  <input type="number" id="fieldDebit" min="0.01" step="0.1" placeholder="6.0" required />
-                </div>
-                <div class="field">
-                  <label for="fieldDuration">Durasi t (mnt/org) <span class="req">*</span></label>
-                  <input type="number" id="fieldDuration" min="0.01" step="0.1" placeholder="2.5" required />
-                </div>
-                <div class="field">
-                  <label for="fieldFrequency">Frekuensi f (kali/hr) <span class="req">*</span></label>
-                  <input type="number" id="fieldFrequency" min="1" step="1" placeholder="2" required />
-                </div>
-                <div class="field">
-                  <label for="fieldUsers">Pengguna n (org/hr) <span class="req">*</span></label>
-                  <input type="number" id="fieldUsers" min="1" step="1" placeholder="180" required />
-                </div>
-              </div>
-            </div>
-
-            <p class="form-error" id="formError" role="alert" hidden></p>
-            <div class="form-foot">
-              <button type="submit" id="btnSubmitForm" class="btn btn-primary">Simpan Fasilitas</button>
-            </div>
-          </form>
-
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>No</th>
-                  <th>Nama Fasilitas &amp; Lokasi</th>
-                  <th>Kategori</th>
-                  <th class="num">Debit Q<br /><small>(L/mnt)</small></th>
-                  <th class="num">Durasi t<br /><small>(mnt/org)</small></th>
-                  <th class="num">Frek. f<br /><small>(kali/hr)</small></th>
-                  <th class="num">Pengguna n<br /><small>(org/hr)</small></th>
-                  <th class="num">Volume Harian<br /><small>V = Q×t×f×n (L)</small></th>
-                  <th class="num">Porsi</th>
-                  <th class="num">Biaya/Bln<br /><small>(Rp)</small></th>
-                  <th>Status</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="facilityTableBody"></tbody>
-              <tfoot id="facilityTableFoot"></tfoot>
-            </table>
+    <section id="facilitySection" class="fluid-wrap section-block fade-up page-section" data-pages="overview,fasilitas"
+      aria-label="Manajemen Fasilitas">
+      <div class="surface-box">
+        <div class="section-head">
+          <div>
+            <h2>Data Fasilitas Air Sekolah</h2>
+            <p class="section-desc">Dataset <code>dataFasilitasAir</code> hasil audit lapangan</p>
           </div>
         </div>
+
+        <div class="toolbar">
+          <input type="search" id="searchInput" class="input-search" placeholder="Cari fasilitas"
+            aria-label="Cari nama fasilitas" />
+          <select id="filterCategory" aria-label="Filter kategori fasilitas">
+            <option value="Semua">Semua Kategori</option>
+            <option value="Wudu">Wudu</option>
+            <option value="Toilet">Toilet</option>
+            <option value="Cuci Tangan">Cuci Tangan</option>
+            <option value="Taman">Taman</option>
+            <option value="Kantin">Kantin</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+          <button type="button" id="btnToggleForm" class="btn btn-primary">+ Tambah Fasilitas</button>
+          <button type="button" id="btnResetDefaultData" class="btn btn-outline">Reset Data Awal</button>
+        </div>
+
+        <form id="facilityForm" class="facility-form" hidden novalidate>
+          <div class="form-head">
+            <h3 id="formTitle">Tambah Titik Fasilitas Air</h3>
+            <button type="button" id="btnCancelForm" class="btn btn-ghost btn-sm">Tutup</button>
+          </div>
+
+          <input type="hidden" id="editFacilityId" value="" />
+
+          <div class="form-block">
+            <p class="form-block-title">Identitas Fasilitas</p>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="fieldName">Nama &amp; Lokasi <span class="req">*</span></label>
+                <input type="text" id="fieldName" placeholder="misal: Keran Wudu Putri" required />
+              </div>
+              <div class="field">
+                <label for="fieldCategory">Kategori <span class="req">*</span></label>
+                <select id="fieldCategory" required>
+                  <option value="Wudu">Wudu</option>
+                  <option value="Toilet">Toilet</option>
+                  <option value="Cuci Tangan">Cuci Tangan</option>
+                  <option value="Taman">Taman</option>
+                  <option value="Kantin">Kantin</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-block debit-helper-block">
+            <div class="debit-helper-head">
+              <p class="form-block-title">Asisten Ukur Debit (Opsional)</p>
+              <span class="meta-text"><code>Q = (V ÷ t) × 60</code></span>
+            </div>
+            <div class="debit-helper-row">
+              <div class="field">
+                <label for="helperVolume">Volume Wadah (L)</label>
+                <input type="number" id="helperVolume" min="0.1" step="0.1" value="1" />
+              </div>
+              <div class="field">
+                <label for="helperSeconds">Waktu (detik)</label>
+                <input type="number" id="helperSeconds" min="0.1" step="0.1" placeholder="10" />
+              </div>
+              <button type="button" id="btnCalcDebit" class="btn btn-secondary">Hitung Debit</button>
+            </div>
+          </div>
+
+          <div class="form-block">
+            <p class="form-block-title">Parameter Konsumsi</p>
+            <div class="form-row-4">
+              <div class="field">
+                <label for="fieldDebit">Debit Q (L/mnt) <span class="req">*</span></label>
+                <input type="number" id="fieldDebit" min="0.01" step="0.1" placeholder="6.0" required />
+              </div>
+              <div class="field">
+                <label for="fieldDuration">Durasi t (mnt/org) <span class="req">*</span></label>
+                <input type="number" id="fieldDuration" min="0.01" step="0.1" placeholder="2.5" required />
+              </div>
+              <div class="field">
+                <label for="fieldFrequency">Frekuensi f (kali/hr) <span class="req">*</span></label>
+                <input type="number" id="fieldFrequency" min="1" step="1" placeholder="2" required />
+              </div>
+              <div class="field">
+                <label for="fieldUsers">Pengguna n (org/hr) <span class="req">*</span></label>
+                <input type="number" id="fieldUsers" min="1" step="1" placeholder="180" required />
+              </div>
+            </div>
+          </div>
+
+          <p class="form-error" id="formError" role="alert" hidden></p>
+          <div class="form-foot">
+            <button type="submit" id="btnSubmitForm" class="btn btn-primary">Simpan Fasilitas</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama Fasilitas &amp; Lokasi</th>
+                <th>Kategori</th>
+                <th class="num">Debit Q<br /><small>(L/mnt)</small></th>
+                <th class="num">Durasi t<br /><small>(mnt/org)</small></th>
+                <th class="num">Frek. f<br /><small>(kali/hr)</small></th>
+                <th class="num">Pengguna n<br /><small>(org/hr)</small></th>
+                <th class="num">Volume Harian<br /><small>V = Q×t×f×n (L)</small></th>
+                <th class="num">Porsi</th>
+                <th class="num">Biaya/Bln<br /><small>(Rp)</small></th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="facilityTableBody"></tbody>
+            <tfoot id="facilityTableFoot"></tfoot>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== ANALISIS & VISUALISASI ==================== -->
     <section aria-label="Analisis" class="fluid-wrap section-block fade-up page-section" data-pages="overview,analisis">
-        <div class="analysis-grid">
-          <article class="analysis-panel panel-efficiency" id="schoolStatusCard">
-            <div class="panel-head">
-              <div>
-                <h2>Analisis Efisiensi Air</h2>
-                <p class="panel-sub">Evaluasi konsumsi berdasarkan total harian dan gradien</p>
-              </div>
-              <span class="status-pill" id="schoolStatusBadge">-</span>
-            </div>
-
-            <p class="panel-message" id="schoolStatusMessage">Memuat analisis...</p>
-
-            <div class="efficiency-meter" aria-hidden="true">
-              <div class="meter-track">
-                <span class="meter-seg seg-aman"></span>
-                <span class="meter-seg seg-waspada"></span>
-                <span class="meter-seg seg-boros"></span>
-              </div>
-              <div class="meter-labels">
-                <span>Efisien (&lt;8.000 L)</span>
-                <span>Waspada (8.000–15.000 L)</span>
-                <span>Boros (&gt;15.000 L)</span>
-              </div>
-            </div>
-
-            <div class="panel-note panel-note-ocean">
-              <span class="note-title">Interpretasi Gradien Fungsi Linear (m)</span>
-              <p id="gradientMeaningText">-</p>
-            </div>
-          </article>
-
-          <article class="analysis-panel panel-wasteful">
-            <div class="panel-head">
-              <div>
-                <h2>Deteksi Fasilitas Terboros</h2>
-                <p class="panel-sub">Fasilitas dengan kontribusi konsumsi tertinggi</p>
-              </div>
-              <span class="status-pill status-boros" id="wastefulShareBadge">0%</span>
-            </div>
-
-            <div class="detected-facility">
-              <span class="detected-kicker">Konsumsi Tertinggi</span>
-              <h3 id="wastefulFacilityName">-</h3>
-              <p class="meta-text" id="wastefulFacilityMeta">-</p>
-            </div>
-
-            <div class="panel-note panel-note-light">
-              <span class="note-title">Rekomendasi Teknis &amp; Perilaku</span>
-              <p id="wastefulRecommendation">-</p>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section class="section-band section-white fade-up page-section" data-pages="overview,analisis" aria-label="Visualisasi">
-        <div class="fluid-wrap">
-          <div class="section-head">
+      <div class="analysis-grid">
+        <article class="analysis-panel panel-efficiency" id="schoolStatusCard">
+          <div class="panel-head">
             <div>
-              <h2>Visualisasi Konsumsi Air</h2>
-              <p class="section-desc">Perbandingan volume air antarfasilitas dan proyeksi fungsi linear 22 hari efektif</p>
+              <h2>Analisis Efisiensi Air</h2>
+              <p class="panel-sub">Evaluasi konsumsi berdasarkan total harian dan gradien</p>
             </div>
-            <div class="tab-group" role="tablist">
-              <button type="button" class="tab-pill active" data-chart-tab="bar" role="tab"
-                aria-selected="true">Perbandingan Fasilitas</button>
-              <button type="button" class="tab-pill" data-chart-tab="linear" role="tab" aria-selected="false">Grafik f(x) =
-                mx + c</button>
+            <span class="status-pill" id="schoolStatusBadge">-</span>
+          </div>
+
+          <p class="panel-message" id="schoolStatusMessage">Memuat analisis...</p>
+
+          <div class="efficiency-meter" aria-hidden="true">
+            <div class="meter-track">
+              <span class="meter-seg seg-aman"></span>
+              <span class="meter-seg seg-waspada"></span>
+              <span class="meter-seg seg-boros"></span>
+            </div>
+            <div class="meter-labels">
+              <span>Efisien (&lt;8.000 L)</span>
+              <span>Waspada (8.000–15.000 L)</span>
+              <span>Boros (&gt;15.000 L)</span>
             </div>
           </div>
 
-          <div class="chart-stage">
-            <div id="barChartWrapper" class="chart-wrap">
-              <canvas id="facilityBarChart" width="1120" height="360"
-                aria-label="Grafik perbandingan konsumsi air antarfasilitas"></canvas>
-              <div id="barChartTooltip" class="chart-tooltip" hidden></div>
-              <div class="chart-legend">
-                <span><i class="sw sw-ocean"></i> Konsumsi Awal (L/hari)</span>
-                <span><i class="sw sw-cyan"></i> Setelah Simulasi (L/hari)</span>
-              </div>
-            </div>
-            <div id="linearChartWrapper" class="chart-wrap" hidden>
-              <canvas id="linearModelChart" width="1120" height="360"
-                aria-label="Grafik fungsi linear akumulasi air selama 22 hari"></canvas>
-              <div id="linearChartTooltip" class="chart-tooltip" hidden></div>
-              <div class="chart-legend">
-                <span><i class="sw sw-ocean"></i> <span id="legendBaseEq">Baseline: f(x) = 0x</span></span>
-                <span><i class="sw sw-cyan"></i> <span id="legendSimEq">Simulasi: f(x) = 0x</span></span>
-              </div>
-            </div>
+          <div class="panel-note panel-note-ocean">
+            <span class="note-title">Interpretasi Gradien Fungsi Linear (m)</span>
+            <p id="gradientMeaningText">-</p>
           </div>
-          <p class="chart-caption" id="chartCaption">
-            Menampilkan perbandingan volume air harian (V = Q × t × f × n) pada setiap fasilitas sekolah.
-          </p>
-        </div>
+        </article>
+
+        <article class="analysis-panel panel-wasteful">
+          <div class="panel-head">
+            <div>
+              <h2>Deteksi Fasilitas Terboros</h2>
+              <p class="panel-sub">Fasilitas dengan kontribusi konsumsi tertinggi</p>
+            </div>
+            <span class="status-pill status-boros" id="wastefulShareBadge">0%</span>
+          </div>
+
+          <div class="detected-facility">
+            <span class="detected-kicker">Konsumsi Tertinggi</span>
+            <h3 id="wastefulFacilityName">-</h3>
+            <p class="meta-text" id="wastefulFacilityMeta">-</p>
+          </div>
+
+          <div class="panel-note panel-note-light">
+            <span class="note-title">Rekomendasi Teknis &amp; Perilaku</span>
+            <p id="wastefulRecommendation">-</p>
+          </div>
+        </article>
+      </div>
     </section>
 
     <!-- ==================== SIMULASI & KONVERSI BIAYA ==================== -->
-    <section id="simSection" class="section-band section-pale fade-up page-section" data-pages="overview,simulasi" aria-label="Simulasi What-If">
-        <div class="fluid-wrap">
-          <div class="section-head">
-            <div>
-              <h2>Simulasi Interaktif (What-If)</h2>
-              <p class="section-desc">Atur parameter secara langsung untuk melihat sensitivitas perubahan konsumsi air</p>
-            </div>
-            <button type="button" id="btnResetSim" class="btn btn-ghost">Reset</button>
+    <section id="simSection" class="section-band section-pale fade-up page-section" data-pages="overview,simulasi"
+      aria-label="Simulasi What-If">
+      <div class="fluid-wrap">
+        <div class="section-head">
+          <div>
+            <h2>Simulasi Interaktif (What-If)</h2>
+            <p class="section-desc">Atur parameter secara langsung untuk melihat sensitivitas perubahan konsumsi air</p>
           </div>
-
-          <div class="sim-layout">
-            <div class="sim-params">
-              <p class="section-label">Parameter Simulasi</p>
-              <div class="sim-controls">
-                <div class="ctrl-group">
-                  <label for="simTargetCategory">Target Kategori Fasilitas</label>
-                  <select id="simTargetCategory">
-                    <option value="Semua">Semua Fasilitas Sekolah</option>
-                    <option value="Wudu">Khusus Kategori: Wudu</option>
-                    <option value="Toilet">Khusus Kategori: Toilet</option>
-                    <option value="Cuci Tangan">Khusus Kategori: Cuci Tangan</option>
-                    <option value="Taman">Khusus Kategori: Taman</option>
-                    <option value="Kantin">Khusus Kategori: Kantin</option>
-                    <option value="Lainnya">Khusus Kategori: Lainnya</option>
-                  </select>
-                </div>
-
-                <div class="ctrl-group">
-                  <div class="ctrl-row">
-                    <label for="simDebitRange">Reduksi Debit Keran</label>
-                    <span class="ctrl-badge" id="simDebitValue">0%</span>
-                  </div>
-                  <input type="range" id="simDebitRange" min="0" max="60" step="1" value="0" />
-                  <div class="range-labels"><span>0%</span><span>30%</span><span>60%</span></div>
-                </div>
-
-                <div class="ctrl-group">
-                  <div class="ctrl-row">
-                    <label for="simDurationRange">Pengurangan Durasi</label>
-                    <span class="ctrl-badge" id="simDurationValue">0.0 menit</span>
-                  </div>
-                  <input type="range" id="simDurationRange" min="0" max="5" step="0.1" value="0" />
-                  <div class="range-labels"><span>0 mnt</span><span>2.5 mnt</span><span>5 mnt</span></div>
-                  <p class="hint-text" id="durationClampHint" hidden>
-                    Durasi fasilitas yang terlalu kecil otomatis dibatasi minimal 0.1 menit.
-                  </p>
-                </div>
-
-                <div class="ctrl-row-3">
-                  <div class="ctrl-group">
-                    <label for="inputConstC">Kebocoran c (L)</label>
-                    <input type="number" id="inputConstC" min="0" step="10" value="0" />
-                  </div>
-                  <div class="ctrl-group">
-                    <label for="inputTariff">Tarif (Rp/m³)</label>
-                    <input type="number" id="inputTariff" min="0" step="500" value="5000" />
-                  </div>
-                  <div class="ctrl-group">
-                    <label for="inputTankCap">Tandon (L)</label>
-                    <input type="number" id="inputTankCap" min="100" step="500" value="5000" />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="sim-results">
-              <div class="sim-results-head">
-                <p class="section-label">Hasil Simulasi</p>
-                <span class="sim-live-label">Real-Time</span>
-              </div>
-              <div class="sim-grid">
-                <div class="sim-metric">
-                  <span>Air Bulanan Awal</span>
-                  <strong id="simInitMonth">0.00 m³</strong>
-                </div>
-                <div class="sim-metric">
-                  <span>Air Bulanan Baru</span>
-                  <strong id="simNewMonth">0.00 m³</strong>
-                </div>
-                <div class="sim-metric">
-                  <span>Tagihan Awal/Bulan</span>
-                  <strong id="simInitCost">Rp 0</strong>
-                </div>
-                <div class="sim-metric">
-                  <span>Tagihan Baru/Bulan</span>
-                  <strong id="simNewCost">Rp 0</strong>
-                </div>
-                <div class="sim-metric sim-highlight">
-                  <span>Penghematan</span>
-                  <strong id="simSavingsPct">0.0% (0.00 m³)</strong>
-                </div>
-                <div class="sim-metric sim-highlight">
-                  <span>Hemat Biaya/Bulan</span>
-                  <strong id="simSavingsCost">Rp 0</strong>
-                </div>
-              </div>
-              <p class="sim-tank-note" id="simTankCompare">Isi ulang tandon (5.000 L): 0,0×/hari → 0,0×/hari</p>
-              <div class="sim-actions">
-                <span class="valid-badge" id="simValidStatus">Status Output: Valid</span>
-              </div>
-            </div>
-          </div>
+          <button type="button" id="btnResetSim" class="btn btn-ghost">Reset</button>
         </div>
-      </section>
 
-      <section class="fluid-wrap section-block fade-up page-section" data-pages="overview,simulasi" aria-label="Konversi Biaya Tagihan">
-        <div class="surface-box billing-box">
-          <div class="billing-grid">
-            <div class="billing-input-col">
-              <span class="billing-kicker">PDAM &amp; Finansial</span>
-              <h2>Konversi Biaya Tagihan</h2>
+        <div class="sim-layout">
+          <div class="sim-params">
+            <p class="section-label">Parameter Simulasi</p>
+            <div class="sim-controls">
               <div class="ctrl-group">
-                <label for="billTariffInput">Tarif per m³ (Rupiah)</label>
-                <input type="number" id="billTariffInput" min="0" step="500" value="5000" />
-                <p class="billing-hint">Standar tarif PDAM kelompok sosial/sekolah.</p>
+                <label for="simTargetCategory">Target Kategori Fasilitas</label>
+                <select id="simTargetCategory">
+                  <option value="Semua">Semua Fasilitas Sekolah</option>
+                  <option value="Wudu">Khusus Kategori: Wudu</option>
+                  <option value="Toilet">Khusus Kategori: Toilet</option>
+                  <option value="Cuci Tangan">Khusus Kategori: Cuci Tangan</option>
+                  <option value="Taman">Khusus Kategori: Taman</option>
+                  <option value="Kantin">Khusus Kategori: Kantin</option>
+                  <option value="Lainnya">Khusus Kategori: Lainnya</option>
+                </select>
               </div>
-            </div>
 
-            <div class="billing-rows">
-              <div class="billing-row">
-                <span>Volume Harian</span>
-                <strong id="billDailyVol">0 L/hari</strong>
+              <div class="ctrl-group">
+                <div class="ctrl-row">
+                  <label for="simDebitRange">Reduksi Debit Keran</label>
+                  <span class="ctrl-badge" id="simDebitValue">0%</span>
+                </div>
+                <input type="range" id="simDebitRange" min="0" max="60" step="1" value="0" />
+                <div class="range-labels"><span>0%</span><span>30%</span><span>60%</span></div>
               </div>
-              <div class="billing-row">
-                <span>Volume Bulanan (22 hari)</span>
-                <strong id="billMonthlyVol">0,00 m³</strong>
+
+              <div class="ctrl-group">
+                <div class="ctrl-row">
+                  <label for="simDurationRange">Pengurangan Durasi</label>
+                  <span class="ctrl-badge" id="simDurationValue">0.0 menit</span>
+                </div>
+                <input type="range" id="simDurationRange" min="0" max="5" step="0.1" value="0" />
+                <div class="range-labels"><span>0 mnt</span><span>2.5 mnt</span><span>5 mnt</span></div>
+                <p class="hint-text" id="durationClampHint" hidden>
+                  Durasi fasilitas yang terlalu kecil otomatis dibatasi minimal 0.1 menit.
+                </p>
               </div>
-              <div class="billing-row billing-row-primary">
-                <span>Estimasi Tagihan Bulanan</span>
-                <strong id="billMonthlyCost">Rp 0</strong>
-              </div>
-              <div class="billing-row">
-                <span>Proyeksi Tagihan Tahunan</span>
-                <strong id="billYearlyCost">Rp 0</strong>
+
+              <div class="ctrl-row-3">
+                <div class="ctrl-group">
+                  <label for="inputConstC">Kebocoran c (L)</label>
+                  <input type="number" id="inputConstC" min="0" step="10" value="0" />
+                </div>
+                <div class="ctrl-group">
+                  <label for="inputTariff">Tarif (Rp/m³)</label>
+                  <input type="number" id="inputTariff" min="0" step="500" value="5000" />
+                </div>
+                <div class="ctrl-group">
+                  <label for="inputTankCap">Tandon (L)</label>
+                  <input type="number" id="inputTankCap" min="100" step="500" value="5000" />
+                </div>
               </div>
             </div>
           </div>
+
+          <div class="sim-results">
+            <div class="sim-results-head">
+              <p class="section-label">Hasil Simulasi</p>
+              <span class="sim-live-label">Real-Time</span>
+            </div>
+            <div class="sim-grid">
+              <div class="sim-metric">
+                <span>Air Bulanan Awal</span>
+                <strong id="simInitMonth">0.00 m³</strong>
+              </div>
+              <div class="sim-metric">
+                <span>Air Bulanan Baru</span>
+                <strong id="simNewMonth">0.00 m³</strong>
+              </div>
+              <div class="sim-metric">
+                <span>Tagihan Awal/Bulan</span>
+                <strong id="simInitCost">Rp 0</strong>
+              </div>
+              <div class="sim-metric">
+                <span>Tagihan Baru/Bulan</span>
+                <strong id="simNewCost">Rp 0</strong>
+              </div>
+              <div class="sim-metric sim-highlight">
+                <span>Penghematan</span>
+                <strong id="simSavingsPct">0.0% (0.00 m³)</strong>
+              </div>
+              <div class="sim-metric sim-highlight">
+                <span>Hemat Biaya/Bulan</span>
+                <strong id="simSavingsCost">Rp 0</strong>
+              </div>
+            </div>
+            <p class="sim-tank-note" id="simTankCompare">Isi ulang tandon (5.000 L): 0,0×/hari → 0,0×/hari</p>
+            <div class="sim-actions">
+              <span class="valid-badge" id="simValidStatus">Status Output: Valid</span>
+            </div>
+          </div>
         </div>
+      </div>
+    </section>
+
+    <section class="section-band section-white fade-up page-section" data-pages="overview,analisis"
+      aria-label="Visualisasi">
+      <div class="fluid-wrap">
+        <div class="section-head">
+          <div>
+            <h2>Visualisasi Konsumsi Air</h2>
+            <p class="section-desc">Perbandingan volume air antarfasilitas dan proyeksi fungsi linear 22 hari efektif
+            </p>
+          </div>
+          <div class="tab-group" role="tablist">
+            <button type="button" class="tab-pill active" data-chart-tab="bar" role="tab"
+              aria-selected="true">Perbandingan Fasilitas</button>
+            <button type="button" class="tab-pill" data-chart-tab="linear" role="tab" aria-selected="false">Grafik f(x)
+              =
+              mx + c</button>
+          </div>
+        </div>
+
+        <div class="chart-stage">
+          <div id="barChartWrapper" class="chart-wrap">
+            <canvas id="facilityBarChart" width="1120" height="360"
+              aria-label="Grafik perbandingan konsumsi air antarfasilitas"></canvas>
+            <div id="barChartTooltip" class="chart-tooltip" hidden></div>
+            <div class="chart-legend">
+              <span><i class="sw sw-ocean"></i> Konsumsi Awal (L/hari)</span>
+              <span><i class="sw sw-cyan"></i> Setelah Simulasi (L/hari)</span>
+            </div>
+          </div>
+          <div id="linearChartWrapper" class="chart-wrap" hidden>
+            <canvas id="linearModelChart" width="1120" height="360"
+              aria-label="Grafik fungsi linear akumulasi air selama 22 hari"></canvas>
+            <div id="linearChartTooltip" class="chart-tooltip" hidden></div>
+            <div class="chart-legend">
+              <span><i class="sw sw-ocean"></i> <span id="legendBaseEq">Baseline: f(x) = 0x</span></span>
+              <span><i class="sw sw-cyan"></i> <span id="legendSimEq">Simulasi: f(x) = 0x</span></span>
+            </div>
+          </div>
+        </div>
+        <p class="chart-caption" id="chartCaption">
+          Menampilkan perbandingan volume air harian (V = Q × t × f × n) pada setiap fasilitas sekolah.
+        </p>
+      </div>
+    </section>
+
+    <section class="fluid-wrap section-block fade-up page-section" data-pages="overview,simulasi"
+      aria-label="Konversi Biaya Tagihan">
+      <div class="surface-box billing-box">
+        <div class="billing-grid">
+          <div class="billing-input-col">
+            <span class="billing-kicker">PDAM &amp; Finansial</span>
+            <h2>Konversi Biaya Tagihan</h2>
+            <div class="ctrl-group">
+              <label for="billTariffInput">Tarif per m³ (Rupiah)</label>
+              <input type="number" id="billTariffInput" min="0" step="500" value="5000" />
+              <p class="billing-hint">Standar tarif PDAM kelompok sosial/sekolah.</p>
+            </div>
+          </div>
+
+          <div class="billing-rows">
+            <div class="billing-row">
+              <span>Volume Harian</span>
+              <strong id="billDailyVol">0 L/hari</strong>
+            </div>
+            <div class="billing-row">
+              <span>Volume Bulanan (22 hari)</span>
+              <strong id="billMonthlyVol">0,00 m³</strong>
+            </div>
+            <div class="billing-row billing-row-primary">
+              <span>Estimasi Tagihan Bulanan</span>
+              <strong id="billMonthlyCost">Rp 0</strong>
+            </div>
+            <div class="billing-row">
+              <span>Proyeksi Tagihan Tahunan</span>
+              <strong id="billYearlyCost">Rp 0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== PAGE 5: PENGUJIAN (MANUAL EXPERIMENT WORKSPACE) ==================== -->
-    <section class="fluid-wrap section-block fade-up page-section" data-pages="pengujian" hidden aria-label="Pengujian dan Eksperimen Air">
-        <div class="surface-box exp-workspace">
-          <div class="section-head">
-            <div>
-              <h2>Pengujian &amp; Eksperimen Air</h2>
-              <p class="section-desc">Rancang eksperimen penggunaan air dengan mengubah parameter fasilitas, kemudian analisis dampaknya terhadap konsumsi dan efisiensi air sekolah.</p>
+    <section class="fluid-wrap section-block fade-up page-section" data-pages="pengujian" hidden
+      aria-label="Pengujian dan Eksperimen Air">
+      <div class="surface-box exp-workspace">
+        <div class="section-head">
+          <div>
+            <h2>Pengujian &amp; Eksperimen Air</h2>
+            <p class="section-desc">Rancang eksperimen penggunaan air dengan mengubah parameter fasilitas, kemudian
+              analisis dampaknya terhadap konsumsi dan efisiensi air sekolah.</p>
+          </div>
+          <button type="button" id="btnResetExpForm" class="btn btn-ghost btn-sm">Reset Formulir</button>
+        </div>
+
+        <!-- Experiment Form -->
+        <form id="experimentForm" class="exp-form" novalidate>
+          <div class="exp-form-grid">
+            <!-- A. Informasi Eksperimen -->
+            <div class="exp-panel">
+              <p class="section-label">A. Informasi Eksperimen</p>
+              <div class="ctrl-group">
+                <label for="expName">Nama Eksperimen <span class="req">*</span></label>
+                <input type="text" id="expName" placeholder="misal: Uji Pengurangan Debit Keran Wudu" required />
+              </div>
+              <div class="ctrl-group">
+                <label for="expNotes">Deskripsi atau Catatan Eksperimen</label>
+                <textarea id="expNotes" rows="3"
+                  placeholder="Tuliskan hipotesis, tujuan, atau catatan pengamatan eksperimen..."></textarea>
+              </div>
             </div>
-            <button type="button" id="btnResetExpForm" class="btn btn-ghost btn-sm">Reset Formulir</button>
+
+            <!-- B. Pemilihan Fasilitas -->
+            <div class="exp-panel">
+              <p class="section-label">B. Pemilihan Fasilitas</p>
+              <div class="scope-toggle" role="radiogroup" aria-label="Cakupan Fasilitas Eksperimen">
+                <label class="scope-option">
+                  <input type="radio" name="expScope" id="expScopeAll" value="all" checked />
+                  <span>Semua Fasilitas</span>
+                </label>
+                <label class="scope-option">
+                  <input type="radio" name="expScope" id="expScopeSelected" value="selected" />
+                  <span>Fasilitas Tertentu</span>
+                </label>
+              </div>
+              <div id="expFacilityChecklist" class="facility-checklist" aria-label="Daftar Fasilitas"></div>
+            </div>
+
+            <!-- C. Parameter yang Dapat Dimodifikasi (Default 0) -->
+            <div class="exp-panel">
+              <p class="section-label">C. Parameter yang Dapat Dimodifikasi</p>
+              <div class="exp-param-fields">
+                <div class="ctrl-group">
+                  <label for="expDebitPct">Pengurangan Debit (%)</label>
+                  <input type="number" id="expDebitPct" min="0" max="100" step="1" value="0" />
+                </div>
+                <div class="ctrl-group">
+                  <label for="expDurationMin">Pengurangan Durasi (menit)</label>
+                  <input type="number" id="expDurationMin" min="0" step="0.1" value="0" />
+                </div>
+                <div class="ctrl-group">
+                  <label for="expFreqPct">Perubahan Frekuensi (%)</label>
+                  <input type="number" id="expFreqPct" min="-100" max="200" step="1" value="0" />
+                  <span class="field-hint">Negatif (−) menurunkan, positif (+) menaikkan frekuensi.</span>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <!-- Experiment Form -->
-          <form id="experimentForm" class="exp-form" novalidate>
-            <div class="exp-form-grid">
-              <!-- A. Informasi Eksperimen -->
-              <div class="exp-panel">
-                <p class="section-label">A. Informasi Eksperimen</p>
-                <div class="ctrl-group">
-                  <label for="expName">Nama Eksperimen <span class="req">*</span></label>
-                  <input type="text" id="expName" placeholder="misal: Uji Pengurangan Debit Keran Wudu" required />
-                </div>
-                <div class="ctrl-group">
-                  <label for="expNotes">Deskripsi atau Catatan Eksperimen</label>
-                  <textarea id="expNotes" rows="3" placeholder="Tuliskan hipotesis, tujuan, atau catatan pengamatan eksperimen..."></textarea>
-                </div>
-              </div>
+          <p class="form-error" id="expFormError" role="alert" hidden></p>
 
-              <!-- B. Pemilihan Fasilitas -->
-              <div class="exp-panel">
-                <p class="section-label">B. Pemilihan Fasilitas</p>
-                <div class="scope-toggle" role="radiogroup" aria-label="Cakupan Fasilitas Eksperimen">
-                  <label class="scope-option">
-                    <input type="radio" name="expScope" id="expScopeAll" value="all" checked />
-                    <span>Semua Fasilitas</span>
-                  </label>
-                  <label class="scope-option">
-                    <input type="radio" name="expScope" id="expScopeSelected" value="selected" />
-                    <span>Fasilitas Tertentu</span>
-                  </label>
-                </div>
-                <div id="expFacilityChecklist" class="facility-checklist" aria-label="Daftar Fasilitas"></div>
-              </div>
+          <div class="exp-submit-bar">
+            <span class="meta-text">Eksperimen dihitung dari salinan dataset asli tanpa mengubah data fasilitas.</span>
+            <button type="submit" id="btnRunExperiment" class="btn btn-primary">Jalankan Eksperimen</button>
+          </div>
+        </form>
 
-              <!-- C. Parameter yang Dapat Dimodifikasi (Default 0) -->
-              <div class="exp-panel">
-                <p class="section-label">C. Parameter yang Dapat Dimodifikasi</p>
-                <div class="exp-param-fields">
-                  <div class="ctrl-group">
-                    <label for="expDebitPct">Pengurangan Debit (%)</label>
-                    <input type="number" id="expDebitPct" min="0" max="100" step="1" value="0" />
-                  </div>
-                  <div class="ctrl-group">
-                    <label for="expDurationMin">Pengurangan Durasi (menit)</label>
-                    <input type="number" id="expDurationMin" min="0" step="0.1" value="0" />
-                  </div>
-                  <div class="ctrl-group">
-                    <label for="expFreqPct">Perubahan Frekuensi (%)</label>
-                    <input type="number" id="expFreqPct" min="-100" max="200" step="1" value="0" />
-                    <span class="field-hint">Negatif (−) menurunkan, positif (+) menaikkan frekuensi.</span>
-                  </div>
-                </div>
-              </div>
+        <!-- Experiment Results Panel (Hidden until Jalankan Eksperimen clicked) -->
+        <div id="expResultsPanel" class="exp-results-panel" hidden>
+          <div class="exp-results-head">
+            <div>
+              <p class="section-label">Hasil Analisis Eksperimen</p>
+              <h3 id="expResTitle">-</h3>
             </div>
+            <span class="status-pill" id="expResValidBadge">Valid</span>
+          </div>
 
-            <p class="form-error" id="expFormError" role="alert" hidden></p>
-
-            <div class="exp-submit-bar">
-              <span class="meta-text">Eksperimen dihitung dari salinan dataset asli tanpa mengubah data fasilitas.</span>
-              <button type="submit" id="btnRunExperiment" class="btn btn-primary">Jalankan Eksperimen</button>
+          <div class="exp-metrics-grid">
+            <div class="exp-metric-box">
+              <span>Total Konsumsi Awal</span>
+              <strong id="expResInitVol">0 m³/bln</strong>
+              <small id="expResInitDaily">0 L/hari</small>
             </div>
-          </form>
-
-          <!-- Experiment Results Panel (Hidden until Jalankan Eksperimen clicked) -->
-          <div id="expResultsPanel" class="exp-results-panel" hidden>
-            <div class="exp-results-head">
-              <div>
-                <p class="section-label">Hasil Analisis Eksperimen</p>
-                <h3 id="expResTitle">-</h3>
-              </div>
-              <span class="status-pill" id="expResValidBadge">Valid</span>
+            <div class="exp-metric-box">
+              <span>Total Konsumsi Baru</span>
+              <strong id="expResNewVol">0 m³/bln</strong>
+              <small id="expResNewDaily">0 L/hari</small>
             </div>
-
-            <div class="exp-metrics-grid">
-              <div class="exp-metric-box">
-                <span>Total Konsumsi Awal</span>
-                <strong id="expResInitVol">0 m³/bln</strong>
-                <small id="expResInitDaily">0 L/hari</small>
-              </div>
-              <div class="exp-metric-box">
-                <span>Total Konsumsi Baru</span>
-                <strong id="expResNewVol">0 m³/bln</strong>
-                <small id="expResNewDaily">0 L/hari</small>
-              </div>
-              <div class="exp-metric-box exp-metric-accent">
-                <span>Volume Air Dihemat</span>
-                <strong id="expResSavedVol">0 m³/bln</strong>
-                <small id="expResSavedPct">0,0%</small>
-              </div>
-              <div class="exp-metric-box">
-                <span>Estimasi Biaya Awal</span>
-                <strong id="expResInitCost">Rp 0</strong>
-                <small>per bulan</small>
-              </div>
-              <div class="exp-metric-box">
-                <span>Estimasi Biaya Baru</span>
-                <strong id="expResNewCost">Rp 0</strong>
-                <small id="expResSavedCost">Selisih: Rp 0</small>
-              </div>
+            <div class="exp-metric-box exp-metric-accent">
+              <span>Volume Air Dihemat</span>
+              <strong id="expResSavedVol">0 m³/bln</strong>
+              <small id="expResSavedPct">0,0%</small>
             </div>
-
-            <div class="exp-meta-summary">
-              <div><strong>Fasilitas Dianalisis:</strong> <span id="expResFacilities">-</span></div>
-              <div><strong>Parameter Diterapkan:</strong> <span id="expResParams">-</span></div>
+            <div class="exp-metric-box">
+              <span>Estimasi Biaya Awal</span>
+              <strong id="expResInitCost">Rp 0</strong>
+              <small>per bulan</small>
             </div>
-
-            <div class="exp-chart-box">
-              <canvas id="expComparisonChart" width="960" height="260"
-                aria-label="Grafik perbandingan konsumsi air sebelum dan sesudah eksperimen"></canvas>
+            <div class="exp-metric-box">
+              <span>Estimasi Biaya Baru</span>
+              <strong id="expResNewCost">Rp 0</strong>
+              <small id="expResSavedCost">Selisih: Rp 0</small>
             </div>
+          </div>
 
-            <div class="exp-result-actions">
-              <button type="button" id="btnRerunExperiment" class="btn btn-outline">Jalankan Ulang</button>
-              <button type="button" id="btnSaveExperiment" class="btn btn-primary">Simpan Eksperimen</button>
-            </div>
+          <div class="exp-meta-summary">
+            <div><strong>Fasilitas Dianalisis:</strong> <span id="expResFacilities">-</span></div>
+            <div><strong>Parameter Diterapkan:</strong> <span id="expResParams">-</span></div>
+          </div>
+
+          <div class="exp-chart-box">
+            <canvas id="expComparisonChart" width="960" height="260"
+              aria-label="Grafik perbandingan konsumsi air sebelum dan sesudah eksperimen"></canvas>
+          </div>
+
+          <div class="exp-result-actions">
+            <button type="button" id="btnRerunExperiment" class="btn btn-outline">Jalankan Ulang</button>
+            <button type="button" id="btnSaveExperiment" class="btn btn-primary">Simpan Eksperimen</button>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- Riwayat Eksperimen -->
-      <section class="fluid-wrap section-block fade-up page-section" data-pages="pengujian" hidden aria-label="Riwayat Eksperimen">
-        <div class="surface-box">
-          <div class="section-head">
-            <div>
-              <h2>Riwayat Eksperimen</h2>
-              <p class="section-desc">Daftar eksperimen yang telah disimpan untuk analisis perbandingan</p>
-            </div>
-            <button type="button" id="btnClearExpHistory" class="btn btn-outline btn-sm">Hapus Semua Riwayat</button>
+    <!-- Riwayat Eksperimen -->
+    <section class="fluid-wrap section-block fade-up page-section" data-pages="pengujian" hidden
+      aria-label="Riwayat Eksperimen">
+      <div class="surface-box">
+        <div class="section-head">
+          <div>
+            <h2>Riwayat Eksperimen</h2>
+            <p class="section-desc">Daftar eksperimen yang telah disimpan untuk analisis perbandingan</p>
           </div>
-
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Nama Eksperimen</th>
-                  <th>Fasilitas yang Dianalisis</th>
-                  <th>Parameter yang Diubah</th>
-                  <th class="num">Konsumsi Awal</th>
-                  <th class="num">Konsumsi Baru</th>
-                  <th class="num">Penghematan</th>
-                  <th>Tanggal Pengujian</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="expHistoryBody"></tbody>
-            </table>
-          </div>
+          <button type="button" id="btnClearExpHistory" class="btn btn-outline btn-sm">Hapus Semua Riwayat</button>
         </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Nama Eksperimen</th>
+                <th>Fasilitas yang Dianalisis</th>
+                <th>Parameter yang Diubah</th>
+                <th class="num">Konsumsi Awal</th>
+                <th class="num">Konsumsi Baru</th>
+                <th class="num">Penghematan</th>
+                <th>Tanggal Pengujian</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="expHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== LAPORAN & TIPS KONSERVASI ==================== -->
-    <section class="fluid-wrap section-block fade-up page-section" data-pages="laporan" hidden aria-label="Ringkasan Laporan">
-        <div class="surface-box">
-          <div class="section-head">
-            <div>
-              <h2>Ringkasan Laporan Analisis Air</h2>
-              <p class="section-desc">Rekapitulasi data fasilitas, efisiensi, dan eksperimen tersimpan</p>
-            </div>
-            <button type="button" id="btnPrintReport" class="btn btn-outline btn-sm">Cetak Laporan</button>
+    <section class="fluid-wrap section-block fade-up page-section" data-pages="laporan" hidden
+      aria-label="Ringkasan Laporan">
+      <div class="surface-box">
+        <div class="section-head">
+          <div>
+            <h2>Ringkasan Laporan Analisis Air</h2>
+            <p class="section-desc">Rekapitulasi data fasilitas, efisiensi, dan eksperimen tersimpan</p>
           </div>
-          <div class="report-summary-grid">
-            <div class="report-card">
-              <span>Total Konsumsi Harian</span>
-              <strong id="repDailyTotal">0 L/hari</strong>
-            </div>
-            <div class="report-card">
-              <span>Proyeksi Bulanan (22 Hari)</span>
-              <strong id="repMonthlyTotal">0 m³/bln</strong>
-            </div>
-            <div class="report-card">
-              <span>Estimasi Tagihan Bulanan</span>
-              <strong id="repCostTotal">Rp 0/bln</strong>
-            </div>
-            <div class="report-card">
-              <span>Total Eksperimen Tersimpan</span>
-              <strong id="repExpCount">0 eksperimen</strong>
-            </div>
+          <button type="button" id="btnPrintReport" class="btn btn-outline btn-sm">Cetak Laporan</button>
+        </div>
+        <div class="report-summary-grid">
+          <div class="report-card">
+            <span>Total Konsumsi Harian</span>
+            <strong id="repDailyTotal">0 L/hari</strong>
+          </div>
+          <div class="report-card">
+            <span>Proyeksi Bulanan (22 Hari)</span>
+            <strong id="repMonthlyTotal">0 m³/bln</strong>
+          </div>
+          <div class="report-card">
+            <span>Estimasi Tagihan Bulanan</span>
+            <strong id="repCostTotal">Rp 0/bln</strong>
+          </div>
+          <div class="report-card">
+            <span>Total Eksperimen Tersimpan</span>
+            <strong id="repExpCount">0 eksperimen</strong>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="section-band section-pale tips-band fade-up page-section" data-pages="overview,laporan" aria-label="Tips Penghematan Air">
-        <div class="fluid-wrap">
-          <div class="section-head">
-            <div>
-              <h2>Rekomendasi &amp; Tips Konservasi Air Sekolah</h2>
-              <p class="section-desc">Langkah praktis penghematan air untuk penerapan hasil analisis dan eksperimen</p>
-            </div>
-          </div>
-          <div class="tips-grid">
-            <article class="tip-item">
-              <span class="tip-num">01 — Wudu</span>
-              <h3>Optimasi Bukaan Keran</h3>
-              <p>Pasang aerator atau atur bukaan keran untuk mengurangi debit keran tanpa mengganggu kenyamanan.</p>
-            </article>
-
-            <article class="tip-item">
-              <span class="tip-num">02 — Toilet &amp; Pipa</span>
-              <h3>Cegah Kebocoran Mikro</h3>
-              <p>Deteksi kebocoran mikro dan periksa katup pelampung toilet secara berkala.</p>
-            </article>
-
-            <article class="tip-item">
-              <span class="tip-num">03 — Cuci Tangan &amp; Taman</span>
-              <h3>Keran Tekan &amp; Jadwal Siram</h3>
-              <p>Gunakan keran tekan dan jadwal penyiraman yang efisien.</p>
-            </article>
-
-            <article class="tip-item">
-              <span class="tip-num">04 — Audit Lapangan</span>
-              <h3>Validasi Pengukuran</h3>
-              <p>Ukur debit secara langsung menggunakan wadah ukur dan stopwatch untuk memvalidasi hasil eksperimen.</p>
-            </article>
+    <section class="section-band section-pale tips-band fade-up page-section" data-pages="overview,laporan"
+      aria-label="Tips Penghematan Air">
+      <div class="fluid-wrap">
+        <div class="section-head">
+          <div>
+            <h2>Rekomendasi &amp; Tips Konservasi Air Sekolah</h2>
+            <p class="section-desc">Langkah praktis penghematan air untuk penerapan hasil analisis dan eksperimen</p>
           </div>
         </div>
+        <div class="tips-grid">
+          <article class="tip-item">
+            <span class="tip-num">01 — Wudu</span>
+            <h3>Optimasi Bukaan Keran</h3>
+            <p>Pasang aerator atau atur bukaan keran untuk mengurangi debit keran tanpa mengganggu kenyamanan.</p>
+          </article>
+
+          <article class="tip-item">
+            <span class="tip-num">02 — Toilet &amp; Pipa</span>
+            <h3>Cegah Kebocoran Mikro</h3>
+            <p>Deteksi kebocoran mikro dan periksa katup pelampung toilet secara berkala.</p>
+          </article>
+
+          <article class="tip-item">
+            <span class="tip-num">03 — Cuci Tangan &amp; Taman</span>
+            <h3>Keran Tekan &amp; Jadwal Siram</h3>
+            <p>Gunakan keran tekan dan jadwal penyiraman yang efisien.</p>
+          </article>
+
+          <article class="tip-item">
+            <span class="tip-num">04 — Audit Lapangan</span>
+            <h3>Validasi Pengukuran</h3>
+            <p>Ukur debit secara langsung menggunakan wadah ukur dan stopwatch untuk memvalidasi hasil eksperimen.</p>
+          </article>
+        </div>
+      </div>
       </div>
     </section>
   </main>
@@ -723,7 +738,9 @@
     <div class="fluid-wrap footer-inner">
       <div class="footer-brand">
         <svg viewBox="0 0 24 24" fill="none" width="18" height="18" aria-hidden="true">
-          <path d="M12 3C12 3 6.5 9.4 6.5 13.5C6.5 16.54 8.96 19 12 19C15.04 19 17.5 16.54 17.5 13.5C17.5 9.4 12 3 12 3Z" stroke="#DCEFFA" stroke-width="1.6" />
+          <path
+            d="M12 3C12 3 6.5 9.4 6.5 13.5C6.5 16.54 8.96 19 12 19C15.04 19 17.5 16.54 17.5 13.5C17.5 9.4 12 3 12 3Z"
+            stroke="#DCEFFA" stroke-width="1.6" />
         </svg>
         <strong>AQUOS</strong>
         <span>— Kalkulator &amp; Analisis Air Sekolah (HTML, CSS &amp; JavaScript Lokal)</span>
