@@ -8,6 +8,8 @@
 const HARI_EFEKTIF_BULAN = 22;
 const LITER_PER_M3 = 1000;
 const STORAGE_KEY = "lkpd_stem_kalkulator_air_v1";
+const EXP_HISTORY_KEY = "aquos_riwayat_eksperimen_v1";
+const EXP_CONFIG_KEY = "aquos_konfigurasi_eksperimen_v1";
 
 /**
  * Dataset awal minimal 4 titik fasilitas air sekolah dalam struktur Array of Objects.
@@ -54,8 +56,10 @@ const DATA_AWAL_FASILITAS = [
 
 // State utama aplikasi berbasis Array of Objects
 let dataFasilitasAir = loadStoredData();
-let scenarioLogs = [];
-let activePresetLabel = "Skenario Kustom";
+let expHistory = loadStoredExpHistory();
+let expConfig = loadStoredExpConfig();
+let lastExperimentResult = null;
+let activePage = "overview";
 let activeChartTab = "bar";
 
 // Referensi elemen DOM
@@ -96,7 +100,18 @@ const el = {
   simTankCompare: document.getElementById("simTankCompare"),
   simValidStatus: document.getElementById("simValidStatus"),
   btnResetSim: document.getElementById("btnResetSim"),
-  btnRecordScenario: document.getElementById("btnRecordScenario"),
+
+  overviewStatusBadge: document.getElementById("overviewStatusBadge"),
+  overviewStatusMsg: document.getElementById("overviewStatusMsg"),
+  overviewFacilityCount: document.getElementById("overviewFacilityCount"),
+  overviewTopFacility: document.getElementById("overviewTopFacility"),
+  overviewExpCount: document.getElementById("overviewExpCount"),
+
+  repDailyTotal: document.getElementById("repDailyTotal"),
+  repMonthlyTotal: document.getElementById("repMonthlyTotal"),
+  repCostTotal: document.getElementById("repCostTotal"),
+  repExpCount: document.getElementById("repExpCount"),
+  btnPrintReport: document.getElementById("btnPrintReport"),
 
   barChartWrapper: document.getElementById("barChartWrapper"),
   linearChartWrapper: document.getElementById("linearChartWrapper"),
@@ -136,8 +151,44 @@ const el = {
 
   facilityTableBody: document.getElementById("facilityTableBody"),
   facilityTableFoot: document.getElementById("facilityTableFoot"),
-  scenarioLogBody: document.getElementById("scenarioLogBody"),
-  btnClearLog: document.getElementById("btnClearLog"),
+
+  experimentForm: document.getElementById("experimentForm"),
+  btnResetExpForm: document.getElementById("btnResetExpForm"),
+  expName: document.getElementById("expName"),
+  expNotes: document.getElementById("expNotes"),
+  expScopeAll: document.getElementById("expScopeAll"),
+  expScopeSelected: document.getElementById("expScopeSelected"),
+  expFacilityChecklist: document.getElementById("expFacilityChecklist"),
+  expDebitPct: document.getElementById("expDebitPct"),
+  expDurationMin: document.getElementById("expDurationMin"),
+  expFreqPct: document.getElementById("expFreqPct"),
+  expFormError: document.getElementById("expFormError"),
+  btnRunExperiment: document.getElementById("btnRunExperiment"),
+
+  expResultsPanel: document.getElementById("expResultsPanel"),
+  expResTitle: document.getElementById("expResTitle"),
+  expResValidBadge: document.getElementById("expResValidBadge"),
+  expResInitVol: document.getElementById("expResInitVol"),
+  expResInitDaily: document.getElementById("expResInitDaily"),
+  expResNewVol: document.getElementById("expResNewVol"),
+  expResNewDaily: document.getElementById("expResNewDaily"),
+  expResSavedVol: document.getElementById("expResSavedVol"),
+  expResSavedPct: document.getElementById("expResSavedPct"),
+  expResInitCost: document.getElementById("expResInitCost"),
+  expResNewCost: document.getElementById("expResNewCost"),
+  expResSavedCost: document.getElementById("expResSavedCost"),
+  expResFacilities: document.getElementById("expResFacilities"),
+  expResParams: document.getElementById("expResParams"),
+  expComparisonChart: document.getElementById("expComparisonChart"),
+  btnRerunExperiment: document.getElementById("btnRerunExperiment"),
+  btnSaveExperiment: document.getElementById("btnSaveExperiment"),
+
+  expHistoryBody: document.getElementById("expHistoryBody"),
+  btnClearExpHistory: document.getElementById("btnClearExpHistory"),
+  expModal: document.getElementById("expModal"),
+  expModalTitle: document.getElementById("expModalTitle"),
+  expModalBody: document.getElementById("expModalBody"),
+  btnCloseExpModal: document.getElementById("btnCloseExpModal"),
 
   guideModal: document.getElementById("guideModal"),
   btnGuideModal: document.getElementById("btnGuideModal"),
@@ -214,6 +265,65 @@ function saveStoredData() {
 
 function structuredCloneCompat(obj) {
   return JSON.parse(JSON.stringify(obj));
+}
+
+function loadStoredExpHistory() {
+  try {
+    const raw = localStorage.getItem(EXP_HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveStoredExpHistory() {
+  try {
+    localStorage.setItem(EXP_HISTORY_KEY, JSON.stringify(expHistory));
+  } catch {
+    // Abaikan jika penyimpanan lokal dibatasi
+  }
+}
+
+function defaultExpConfig() {
+  return {
+    name: "",
+    notes: "",
+    scope: "all",
+    selectedIds: [],
+    debitPct: 0,
+    durationMin: 0,
+    freqPct: 0
+  };
+}
+
+function loadStoredExpConfig() {
+  try {
+    const raw = localStorage.getItem(EXP_CONFIG_KEY);
+    if (!raw) return defaultExpConfig();
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return defaultExpConfig();
+    return {
+      name: String(parsed.name || ""),
+      notes: String(parsed.notes || ""),
+      scope: parsed.scope === "selected" ? "selected" : "all",
+      selectedIds: Array.isArray(parsed.selectedIds) ? parsed.selectedIds.map(Number) : [],
+      debitPct: Number.isFinite(Number(parsed.debitPct)) ? Number(parsed.debitPct) : 0,
+      durationMin: Number.isFinite(Number(parsed.durationMin)) ? Number(parsed.durationMin) : 0,
+      freqPct: Number.isFinite(Number(parsed.freqPct)) ? Number(parsed.freqPct) : 0
+    };
+  } catch {
+    return defaultExpConfig();
+  }
+}
+
+function saveStoredExpConfig() {
+  try {
+    localStorage.setItem(EXP_CONFIG_KEY, JSON.stringify(expConfig));
+  } catch {
+    // Abaikan jika penyimpanan lokal dibatasi
+  }
 }
 
 /* ==========================================================================
@@ -529,9 +639,27 @@ function renderDashboard() {
   if (el.billMonthlyCost) el.billMonthlyCost.textContent = formatRupiah(hasil.biayaAwal);
   if (el.billYearlyCost) el.billYearlyCost.textContent = formatRupiah(hasil.biayaAwal * 12);
 
-  // 6. Render Tabel & Grafik
+  // 5c. Ringkasan Overview & Laporan
+  if (el.overviewStatusBadge) {
+    el.overviewStatusBadge.textContent = statusSekolah.label;
+    el.overviewStatusBadge.className = `status-pill ${statusSekolah.cssClass}`;
+  }
+  if (el.overviewStatusMsg) el.overviewStatusMsg.textContent = statusSekolah.pesan;
+  if (el.overviewFacilityCount) el.overviewFacilityCount.textContent = `${dataFasilitasAir.length} titik`;
+  if (el.overviewTopFacility) {
+    el.overviewTopFacility.textContent = hasil.fasilitasTerboros ? hasil.fasilitasTerboros.namaFasilitas : "-";
+  }
+  if (el.overviewExpCount) el.overviewExpCount.textContent = `${expHistory.length} eksperimen`;
+
+  if (el.repDailyTotal) el.repDailyTotal.textContent = `${formatNumber(hasil.totalHarianAwal, 0)} L/hari`;
+  if (el.repMonthlyTotal) el.repMonthlyTotal.textContent = `${formatNumber(hasil.bulananAwalM3, 2)} m³/bln`;
+  if (el.repCostTotal) el.repCostTotal.textContent = `${formatRupiah(hasil.biayaAwal)}/bln`;
+  if (el.repExpCount) el.repExpCount.textContent = `${expHistory.length} eksperimen`;
+
+  // 6. Render Tabel, Grafik, & Checklist Eksperimen
   renderTable(hasil);
   renderCharts(hasil, isInitialLoad);
+  renderExperimentChecklist();
   isInitialLoad = false;
 }
 
@@ -1018,77 +1146,365 @@ function handleCalculateFieldDebit() {
   el.fieldDebit.value = debit.toFixed(2);
 }
 
-function applyPresetScenario(presetKey, clickedButton) {
-  document.querySelectorAll(".btn-chip").forEach((btn) => btn.classList.remove("active"));
-  if (clickedButton) clickedButton.classList.add("active");
-
-  if (presetKey === "s1") {
-    el.simTargetCategory.value = "Wudu";
-    el.simDebitRange.value = "25";
-    el.simDurationRange.value = "0";
-    activePresetLabel = "Skenario 1: Pembatasan bukaan keran wudu";
-  } else if (presetKey === "s2") {
-    el.simTargetCategory.value = "Semua";
-    el.simDebitRange.value = "0";
-    el.simDurationRange.value = "1";
-    activePresetLabel = "Skenario 2: Pengurangan durasi pemakaian rata-rata";
-  } else if (presetKey === "s3") {
-    el.simTargetCategory.value = "Semua";
-    el.simDebitRange.value = "20";
-    el.simDurationRange.value = "0.5";
-    activePresetLabel = "Skenario 3: Kombinasi penghematan kelompok";
-  }
-
-  renderDashboard();
-}
-
 function resetSimulationControls() {
-  document.querySelectorAll(".btn-chip").forEach((btn) => btn.classList.remove("active"));
   el.simTargetCategory.value = "Semua";
   el.simDebitRange.value = "0";
   el.simDurationRange.value = "0";
   el.inputConstC.value = "0";
-  activePresetLabel = "Skenario Kustom";
   renderDashboard();
 }
 
-function recordCurrentScenarioLog() {
-  const hasil = prosesAnalisisLengkap();
-  const target = el.simTargetCategory.value;
-  const redDebit = safeNonNegative(el.simDebitRange.value);
-  const redDurasi = safeNonNegative(el.simDurationRange.value);
+/* ==========================================================================
+   Navigasi Halaman (Navbar 6 Halaman)
+   ========================================================================== */
 
-  const perubahanParts = [];
-  if (redDebit > 0) perubahanParts.push(`Debit ${target} -${redDebit}%`);
-  if (redDurasi > 0) perubahanParts.push(`Durasi ${target} -${redDurasi.toFixed(1)} menit`);
-  if (perubahanParts.length === 0) perubahanParts.push("Tidak ada perubahan (Baseline)");
-
-  const statusText =
-    Number.isFinite(hasil.bulananSimM3) && hasil.bulananSimM3 >= 0 ? "Valid" : "Error";
-
-  scenarioLogs.push({
-    skenario: activePresetLabel,
-    parameter: perubahanParts.join(", "),
-    awalM3: hasil.bulananAwalM3,
-    baruM3: hasil.bulananSimM3,
-    hematPct: hasil.hematPersen,
-    hematBiaya: hasil.hematBiaya,
-    status: statusText
+function switchPage(pageName) {
+  activePage = pageName;
+  document.querySelectorAll(".nav-tab").forEach((tab) => {
+    tab.classList.toggle("active", tab.dataset.page === pageName);
+  });
+  document.querySelectorAll(".page-section").forEach((sec) => {
+    const pages = (sec.dataset.pages || "").split(",");
+    sec.hidden = !pages.includes(pageName);
   });
 
-  renderScenarioLogs();
+  if (pageName === "overview" || pageName === "analisis") {
+    renderCharts(prosesAnalisisLengkap(), false);
+  } else if (pageName === "pengujian") {
+    renderExperimentChecklist();
+    if (lastExperimentResult) {
+      drawExpComparisonChart(lastExperimentResult);
+    }
+  }
 }
 
-function renderScenarioLogs() {
-  if (scenarioLogs.length === 0) {
-    el.scenarioLogBody.innerHTML = `
+/* ==========================================================================
+   Manual Experiment Workspace (Halaman Pengujian)
+   ========================================================================== */
+
+function renderExperimentChecklist() {
+  if (!el.expFacilityChecklist) return;
+  const isAll = el.expScopeAll ? el.expScopeAll.checked : expConfig.scope === "all";
+  el.expFacilityChecklist.classList.toggle("is-disabled", isAll);
+
+  if (dataFasilitasAir.length === 0) {
+    el.expFacilityChecklist.innerHTML = `<span class="meta-text">Belum ada data fasilitas.</span>`;
+    return;
+  }
+
+  let html = "";
+  for (const item of dataFasilitasAir) {
+    const checked = isAll || expConfig.selectedIds.includes(item.id) ? "checked" : "";
+    const vol = hitungVolumeHarian(item);
+    html += `
+      <label class="check-item">
+        <span class="check-item-left">
+          <input type="checkbox" class="exp-fac-check" value="${item.id}" ${checked} />
+          <span>${escapeHtml(item.namaFasilitas)}</span>
+        </span>
+        <span class="check-item-meta">${formatNumber(vol, 0)} L/hr</span>
+      </label>
+    `;
+  }
+  el.expFacilityChecklist.innerHTML = html;
+}
+
+function syncExpConfigFromForm() {
+  const scope = el.expScopeSelected && el.expScopeSelected.checked ? "selected" : "all";
+  const selectedIds = [];
+  if (el.expFacilityChecklist) {
+    el.expFacilityChecklist.querySelectorAll("input.exp-fac-check:checked").forEach((cb) => {
+      selectedIds.push(Number(cb.value));
+    });
+  }
+  expConfig = {
+    name: el.expName ? el.expName.value : "",
+    notes: el.expNotes ? el.expNotes.value : "",
+    scope,
+    selectedIds,
+    debitPct: el.expDebitPct ? Number(el.expDebitPct.value) : 0,
+    durationMin: el.expDurationMin ? Number(el.expDurationMin.value) : 0,
+    freqPct: el.expFreqPct ? Number(el.expFreqPct.value) : 0
+  };
+  saveStoredExpConfig();
+}
+
+function applyExpConfigToForm() {
+  if (el.expName) el.expName.value = expConfig.name || "";
+  if (el.expNotes) el.expNotes.value = expConfig.notes || "";
+  if (el.expScopeAll && el.expScopeSelected) {
+    el.expScopeAll.checked = expConfig.scope !== "selected";
+    el.expScopeSelected.checked = expConfig.scope === "selected";
+  }
+  if (el.expDebitPct) el.expDebitPct.value = String(expConfig.debitPct ?? 0);
+  if (el.expDurationMin) el.expDurationMin.value = String(expConfig.durationMin ?? 0);
+  if (el.expFreqPct) el.expFreqPct.value = String(expConfig.freqPct ?? 0);
+  renderExperimentChecklist();
+}
+
+function resetExperimentForm() {
+  expConfig = defaultExpConfig();
+  saveStoredExpConfig();
+  applyExpConfigToForm();
+  if (el.expFormError) el.expFormError.hidden = true;
+  if (el.expResultsPanel) el.expResultsPanel.hidden = true;
+  lastExperimentResult = null;
+}
+
+function showExpError(msg) {
+  if (!el.expFormError) return;
+  el.expFormError.textContent = msg;
+  el.expFormError.hidden = false;
+}
+
+function formatTanggalSekarang() {
+  const d = new Date();
+  const pad2 = (n) => String(n).padStart(2, "0");
+  return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
+function runManualExperiment() {
+  if (el.expFormError) el.expFormError.hidden = true;
+  syncExpConfigFromForm();
+
+  const nama = expConfig.name.trim();
+  const catatan = expConfig.notes.trim();
+  const scope = expConfig.scope;
+  const selectedIds = expConfig.selectedIds;
+  const debitPct = Number(el.expDebitPct ? el.expDebitPct.value : expConfig.debitPct);
+  const durationMin = Number(el.expDurationMin ? el.expDurationMin.value : expConfig.durationMin);
+  const freqPct = Number(el.expFreqPct ? el.expFreqPct.value : expConfig.freqPct);
+
+  if (!nama) {
+    showExpError("Nama eksperimen wajib diisi sebelum menjalankan eksperimen.");
+    return null;
+  }
+  if (!Array.isArray(dataFasilitasAir) || dataFasilitasAir.length === 0) {
+    showExpError("Data fasilitas air kosong. Tambahkan minimal 1 fasilitas pada menu Data Fasilitas.");
+    return null;
+  }
+  if (scope === "selected" && selectedIds.length === 0) {
+    showExpError("Pilih minimal 1 fasilitas pada daftar pemilihan fasilitas.");
+    return null;
+  }
+  if (!Number.isFinite(debitPct) || debitPct < 0 || debitPct > 100) {
+    showExpError("Pengurangan debit (%) harus bernilai antara 0 sampai 100.");
+    return null;
+  }
+  if (!Number.isFinite(durationMin) || durationMin < 0) {
+    showExpError("Pengurangan durasi (menit) tidak boleh negatif.");
+    return null;
+  }
+  if (!Number.isFinite(freqPct) || freqPct < -100) {
+    showExpError("Perubahan frekuensi (%) tidak valid (minimal -100%).");
+    return null;
+  }
+
+  // Salinan dataset asli agar dataFasilitasAir tidak pernah termutasi
+  const simCopy = structuredCloneCompat(dataFasilitasAir);
+  const tarifPerM3 = safeNonNegative(el.inputTariff ? el.inputTariff.value : 5000, 5000);
+
+  let awalHarian = 0;
+  let baruHarian = 0;
+  const analyzedNames = [];
+
+  for (const item of simCopy) {
+    const q = Number(item.debitLiterPerMenit);
+    const t = Number(item.durasiMenit);
+    const f = Number(item.frekuensiHarian);
+    const n = Number(item.jumlahPengguna);
+
+    if (!Number.isFinite(q) || q < 0 || !Number.isFinite(t) || t < 0 || !Number.isFinite(f) || f < 0 || !Number.isFinite(n) || n < 0) {
+      showExpError(`Data fasilitas "${item.namaFasilitas}" mengandung nilai tidak valid.`);
+      return null;
+    }
+
+    const volAwal = q * t * f * n;
+    awalHarian += volAwal;
+
+    const isTarget = scope === "all" || selectedIds.includes(item.id);
+    if (isTarget) {
+      analyzedNames.push(item.namaFasilitas);
+      const qBaru = q * (1 - debitPct / 100);
+      const tBaru = Math.max(0, t - durationMin);
+      const fBaru = Math.max(0, f * (1 + freqPct / 100));
+
+      if (!Number.isFinite(qBaru) || qBaru < 0 || !Number.isFinite(tBaru) || tBaru < 0 || !Number.isFinite(fBaru) || fBaru < 0) {
+        showExpError(`Hasil modifikasi pada "${item.namaFasilitas}" tidak valid.`);
+        return null;
+      }
+      baruHarian += qBaru * tBaru * fBaru * n;
+    } else {
+      baruHarian += volAwal;
+    }
+  }
+
+  const awalBulananM3 = konversiKeMeterKubikBulan(awalHarian);
+  const baruBulananM3 = konversiKeMeterKubikBulan(baruHarian);
+
+  if (!Number.isFinite(awalBulananM3) || !Number.isFinite(baruBulananM3) || baruBulananM3 < 0) {
+    showExpError("Perhitungan volume menghasilkan nilai tidak valid.");
+    return null;
+  }
+
+  // Penghematan negatif tetap ditampilkan jika eksperimen meningkatkan konsumsi
+  const selisihM3 = awalBulananM3 - baruBulananM3;
+  const hematPct = awalBulananM3 > 0 ? (selisihM3 / awalBulananM3) * 100 : 0;
+
+  const awalBiaya = awalBulananM3 * tarifPerM3;
+  const baruBiaya = baruBulananM3 * tarifPerM3;
+  const selisihBiaya = awalBiaya - baruBiaya;
+
+  const paramParts = [];
+  if (debitPct !== 0) paramParts.push(`Debit -${debitPct}%`);
+  if (durationMin !== 0) paramParts.push(`Durasi -${durationMin.toFixed(1)} mnt`);
+  if (freqPct !== 0) paramParts.push(`Frekuensi ${freqPct > 0 ? "+" : ""}${freqPct}%`);
+  const paramSummary = paramParts.length > 0 ? paramParts.join(", ") : "Tanpa perubahan parameter";
+
+  const facilitiesLabel =
+    scope === "all"
+      ? `Semua Fasilitas (${simCopy.length})`
+      : analyzedNames.join(", ");
+
+  const result = {
+    id: Date.now(),
+    nama,
+    catatan,
+    scope,
+    selectedIds: [...selectedIds],
+    debitPct,
+    durationMin,
+    freqPct,
+    facilitiesLabel,
+    paramSummary,
+    awalHarian,
+    baruHarian,
+    awalBulananM3,
+    baruBulananM3,
+    selisihM3,
+    hematPct,
+    awalBiaya,
+    baruBiaya,
+    selisihBiaya,
+    status: "Valid",
+    tanggal: formatTanggalSekarang()
+  };
+
+  lastExperimentResult = result;
+  renderExperimentResultPanel(result);
+  return result;
+}
+
+function renderExperimentResultPanel(res) {
+  if (!el.expResultsPanel) return;
+  el.expResultsPanel.hidden = false;
+
+  if (el.expResTitle) el.expResTitle.textContent = res.nama;
+  if (el.expResValidBadge) {
+    el.expResValidBadge.textContent = res.status;
+    el.expResValidBadge.className = `status-pill ${res.hematPct >= 0 ? "status-aman" : "status-waspada"}`;
+  }
+  if (el.expResInitVol) el.expResInitVol.textContent = `${formatNumber(res.awalBulananM3, 2)} m³/bln`;
+  if (el.expResInitDaily) el.expResInitDaily.textContent = `${formatNumber(res.awalHarian, 0)} L/hari`;
+  if (el.expResNewVol) el.expResNewVol.textContent = `${formatNumber(res.baruBulananM3, 2)} m³/bln`;
+  if (el.expResNewDaily) el.expResNewDaily.textContent = `${formatNumber(res.baruHarian, 0)} L/hari`;
+
+  const signVol = res.selisihM3 < 0 ? "-" : "";
+  const signPct = res.hematPct < 0 ? "-" : "";
+  if (el.expResSavedVol) el.expResSavedVol.textContent = `${signVol}${formatNumber(Math.abs(res.selisihM3), 2)} m³/bln`;
+  if (el.expResSavedPct) el.expResSavedPct.textContent = `${signPct}${formatNumber(Math.abs(res.hematPct), 1)}%`;
+
+  if (el.expResInitCost) el.expResInitCost.textContent = formatRupiah(res.awalBiaya);
+  if (el.expResNewCost) el.expResNewCost.textContent = formatRupiah(res.baruBiaya);
+  if (el.expResSavedCost) {
+    const signRp = res.selisihBiaya < 0 ? "-" : "";
+    el.expResSavedCost.textContent = `Selisih: ${signRp}${formatRupiah(Math.abs(res.selisihBiaya))}`;
+  }
+  if (el.expResFacilities) el.expResFacilities.textContent = res.facilitiesLabel;
+  if (el.expResParams) el.expResParams.textContent = res.paramSummary;
+
+  drawExpComparisonChart(res);
+}
+
+function drawExpComparisonChart(res) {
+  if (!el.expComparisonChart) return;
+  const w = 960;
+  const h = 260;
+  const ctx = setupHiDpiCanvas(el.expComparisonChart, w, h);
+  const fontFamily = '"Plus Jakarta Sans", "Inter", system-ui, sans-serif';
+
+  ctx.clearRect(0, 0, w, h);
+  const pad = { top: 30, right: 40, bottom: 48, left: 90 };
+  const plotW = w - pad.left - pad.right;
+  const plotH = h - pad.top - pad.bottom;
+
+  const maxVal = Math.max(10, res.awalBulananM3, res.baruBulananM3);
+  const yMax = Math.ceil(maxVal * 1.2);
+
+  ctx.font = `500 12px ${fontFamily}`;
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (let i = 0; i <= 4; i++) {
+    const val = (yMax / 4) * i;
+    const y = pad.top + plotH - (val / yMax) * plotH;
+    ctx.strokeStyle = i === 0 ? "#DCE8F0" : "#F1F8FC";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(w - pad.right, y);
+    ctx.stroke();
+
+    ctx.fillStyle = "#71889A";
+    ctx.fillText(`${formatNumber(val, 1)} m³`, pad.left - 12, y);
+  }
+
+  const barW = 90;
+  const x1 = pad.left + plotW * 0.32 - barW / 2;
+  const x2 = pad.left + plotW * 0.68 - barW / 2;
+  const h1 = (res.awalBulananM3 / yMax) * plotH;
+  const h2 = (res.baruBulananM3 / yMax) * plotH;
+
+  ctx.fillStyle = "#003F70";
+  drawRoundedTopBar(ctx, x1, pad.top + plotH - h1, barW, h1, 6);
+
+  ctx.fillStyle = res.baruBulananM3 <= res.awalBulananM3 ? "#1676B9" : "#E56C6C";
+  drawRoundedTopBar(ctx, x2, pad.top + plotH - h2, barW, h2, 6);
+
+  ctx.fillStyle = "#153B56";
+  ctx.font = `600 12px ${fontFamily}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "bottom";
+  ctx.fillText(`${formatNumber(res.awalBulananM3, 2)} m³`, x1 + barW / 2, pad.top + plotH - h1 - 6);
+  ctx.fillText(`${formatNumber(res.baruBulananM3, 2)} m³`, x2 + barW / 2, pad.top + plotH - h2 - 6);
+
+  ctx.textBaseline = "top";
+  ctx.fillText("Sebelum Eksperimen", x1 + barW / 2, pad.top + plotH + 12);
+  ctx.fillText("Sesudah Eksperimen", x2 + barW / 2, pad.top + plotH + 12);
+}
+
+function saveCurrentExperiment() {
+  if (!lastExperimentResult) return;
+  expHistory.unshift({
+    ...lastExperimentResult,
+    id: Date.now(),
+    tanggal: formatTanggalSekarang()
+  });
+  saveStoredExpHistory();
+  renderExperimentHistory();
+  renderDashboard();
+}
+
+function renderExperimentHistory() {
+  if (!el.expHistoryBody) return;
+  if (expHistory.length === 0) {
+    el.expHistoryBody.innerHTML = `
       <tr>
         <td colspan="8" class="empty-cell">
           <div class="empty-state">
-            <svg viewBox="0 0 40 40" fill="none" width="36" height="36" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none" width="34" height="34" aria-hidden="true">
               <path d="M20 7C20 7 12.5 15.6 12.5 21.5C12.5 25.64 15.86 29 20 29C24.14 29 27.5 25.64 27.5 21.5C27.5 15.6 20 7 20 7Z" stroke="#1676B9" stroke-width="1.6" stroke-linejoin="round" />
             </svg>
-            <p>Belum ada skenario yang dicatat. Pilih skenario pada panel Simulasi What-If lalu klik <strong>+ Catat ke Tabel Uji</strong>.</p>
+            <p>Belum ada eksperimen yang disimpan. Jalankan eksperimen pada formulir di atas, periksa hasilnya, lalu klik <strong>Simpan Eksperimen</strong>.</p>
           </div>
         </td>
       </tr>
@@ -1097,23 +1513,133 @@ function renderScenarioLogs() {
   }
 
   let html = "";
-  for (let i = 0; i < scenarioLogs.length; i++) {
-    const row = scenarioLogs[i];
-    const pillClass = row.status === "Valid" ? "status-aman" : "status-boros";
+  for (const item of expHistory) {
+    const signPct = item.hematPct < 0 ? "-" : "";
+    const pillClass = item.hematPct >= 0 ? "status-aman" : "status-boros";
     html += `
       <tr>
-        <td>${i + 1}</td>
-        <td><strong>${escapeHtml(row.skenario)}</strong></td>
-        <td>${escapeHtml(row.parameter)}</td>
-        <td class="num">${formatNumber(row.awalM3, 2)}</td>
-        <td class="num">${formatNumber(row.baruM3, 2)}</td>
-        <td class="num"><strong>${formatNumber(row.hematPct, 1)}%</strong></td>
-        <td class="num">${formatRupiah(row.hematBiaya)}</td>
-        <td><span class="status-pill ${pillClass}">${row.status}</span></td>
+        <td><strong>${escapeHtml(item.nama)}</strong></td>
+        <td>${escapeHtml(item.facilitiesLabel)}</td>
+        <td>${escapeHtml(item.paramSummary)}</td>
+        <td class="num">${formatNumber(item.awalBulananM3, 2)} m³</td>
+        <td class="num">${formatNumber(item.baruBulananM3, 2)} m³</td>
+        <td class="num"><span class="status-pill ${pillClass}">${signPct}${formatNumber(Math.abs(item.hematPct), 1)}%</span></td>
+        <td><span class="meta-text">${escapeHtml(item.tanggal)}</span></td>
+        <td>
+          <div class="row-actions">
+            <button type="button" class="btn btn-outline btn-sm" data-exp-action="detail" data-id="${item.id}">Detail</button>
+            <button type="button" class="btn btn-outline btn-sm" data-exp-action="edit" data-id="${item.id}">Edit</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-exp-action="rerun" data-id="${item.id}">Ulang</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" data-exp-action="delete" data-id="${item.id}">Hapus</button>
+          </div>
+        </td>
       </tr>
     `;
   }
-  el.scenarioLogBody.innerHTML = html;
+  el.expHistoryBody.innerHTML = html;
+}
+
+function openExpDetailModal(id) {
+  const item = expHistory.find((e) => e.id === id);
+  if (!item || !el.expModal || !el.expModalBody) return;
+  el.expModalTitle.textContent = `Detail Eksperimen: ${item.nama}`;
+  const signPct = item.hematPct < 0 ? "-" : "";
+  el.expModalBody.innerHTML = `
+    <div class="guide-item">
+      <h3>Catatan Eksperimen</h3>
+      <p>${item.catatan ? escapeHtml(item.catatan) : "Tidak ada catatan tambahan."}</p>
+    </div>
+    <div class="guide-item">
+      <h3>Parameter &amp; Cakupan</h3>
+      <ul>
+        <li><strong>Fasilitas:</strong> ${escapeHtml(item.facilitiesLabel)}</li>
+        <li><strong>Parameter:</strong> ${escapeHtml(item.paramSummary)}</li>
+        <li><strong>Tanggal:</strong> ${escapeHtml(item.tanggal)}</li>
+      </ul>
+    </div>
+    <div class="guide-item">
+      <h3>Hasil Perhitungan</h3>
+      <ul>
+        <li><strong>Konsumsi Awal:</strong> ${formatNumber(item.awalBulananM3, 2)} m³/bln (${formatNumber(item.awalHarian, 0)} L/hari)</li>
+        <li><strong>Konsumsi Baru:</strong> ${formatNumber(item.baruBulananM3, 2)} m³/bln (${formatNumber(item.baruHarian, 0)} L/hari)</li>
+        <li><strong>Penghematan:</strong> ${signPct}${formatNumber(Math.abs(item.hematPct), 1)}%</li>
+        <li><strong>Estimasi Biaya:</strong> ${formatRupiah(item.awalBiaya)} → ${formatRupiah(item.baruBiaya)}/bln</li>
+      </ul>
+    </div>
+  `;
+  el.expModal.hidden = false;
+}
+
+function openExpEditModal(id) {
+  const item = expHistory.find((e) => e.id === id);
+  if (!item || !el.expModal || !el.expModalBody) return;
+  el.expModalTitle.textContent = "Edit Catatan Eksperimen";
+  el.expModalBody.innerHTML = `
+    <form id="expEditForm" class="exp-form">
+      <div class="ctrl-group">
+        <label for="editExpNameInput">Nama Eksperimen</label>
+        <input type="text" id="editExpNameInput" value="${escapeHtml(item.nama)}" required />
+      </div>
+      <div class="ctrl-group">
+        <label for="editExpNotesInput">Catatan Eksperimen</label>
+        <textarea id="editExpNotesInput" rows="3">${escapeHtml(item.catatan || "")}</textarea>
+      </div>
+      <div class="form-foot">
+        <button type="submit" class="btn btn-primary btn-sm">Simpan Perubahan</button>
+      </div>
+    </form>
+  `;
+  el.expModal.hidden = false;
+  const editForm = document.getElementById("expEditForm");
+  if (editForm) {
+    editForm.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const newName = document.getElementById("editExpNameInput").value.trim();
+      const newNotes = document.getElementById("editExpNotesInput").value.trim();
+      if (!newName) return;
+      item.nama = newName;
+      item.catatan = newNotes;
+      saveStoredExpHistory();
+      renderExperimentHistory();
+      el.expModal.hidden = true;
+    });
+  }
+}
+
+function rerunSavedExperiment(id) {
+  const item = expHistory.find((e) => e.id === id);
+  if (!item) return;
+  expConfig = {
+    name: item.nama,
+    notes: item.catatan || "",
+    scope: item.scope || "all",
+    selectedIds: Array.isArray(item.selectedIds) ? [...item.selectedIds] : [],
+    debitPct: item.debitPct ?? 0,
+    durationMin: item.durationMin ?? 0,
+    freqPct: item.freqPct ?? 0
+  };
+  saveStoredExpConfig();
+  applyExpConfigToForm();
+  switchPage("pengujian");
+  runManualExperiment();
+}
+
+function deleteSavedExperiment(id) {
+  expHistory = expHistory.filter((e) => e.id !== id);
+  saveStoredExpHistory();
+  renderExperimentHistory();
+  renderDashboard();
+}
+
+function clearAllExpHistory() {
+  const ok = typeof confirm === "function"
+    ? confirm("Hapus seluruh riwayat eksperimen? Data fasilitas tidak akan terhapus.")
+    : true;
+  if (!ok) return;
+  expHistory = [];
+  saveStoredExpHistory();
+  renderExperimentHistory();
+  renderDashboard();
 }
 
 /* ==========================================================================
@@ -1121,16 +1647,18 @@ function renderScenarioLogs() {
    ========================================================================== */
 
 function bindEvents() {
-  // Kontrol simulasi real-time
-  const markCustomAndRender = () => {
-    document.querySelectorAll(".btn-chip").forEach((btn) => btn.classList.remove("active"));
-    activePresetLabel = "Skenario Kustom";
-    renderDashboard();
-  };
+  // Navigasi halaman utama
+  document.querySelectorAll(".nav-tab").forEach((tab) => {
+    tab.addEventListener("click", () => switchPage(tab.dataset.page));
+  });
+  document.querySelectorAll("button[data-goto]").forEach((btn) => {
+    btn.addEventListener("click", () => switchPage(btn.dataset.goto));
+  });
 
-  el.simTargetCategory.addEventListener("change", markCustomAndRender);
-  el.simDebitRange.addEventListener("input", markCustomAndRender);
-  el.simDurationRange.addEventListener("input", markCustomAndRender);
+  // Kontrol simulasi real-time
+  el.simTargetCategory.addEventListener("change", renderDashboard);
+  el.simDebitRange.addEventListener("input", renderDashboard);
+  el.simDurationRange.addEventListener("input", renderDashboard);
   el.inputConstC.addEventListener("input", renderDashboard);
   el.inputTariff.addEventListener("input", () => {
     if (el.billTariffInput) el.billTariffInput.value = el.inputTariff.value;
@@ -1143,13 +1671,7 @@ function bindEvents() {
     });
   }
   el.inputTankCap.addEventListener("input", renderDashboard);
-
   el.btnResetSim.addEventListener("click", resetSimulationControls);
-  el.btnRecordScenario.addEventListener("click", recordCurrentScenarioLog);
-
-  document.querySelectorAll(".btn-chip").forEach((btn) => {
-    btn.addEventListener("click", () => applyPresetScenario(btn.dataset.preset, btn));
-  });
 
   // Tab grafik
   document.querySelectorAll(".tab-pill").forEach((tab) => {
@@ -1228,22 +1750,11 @@ function bindEvents() {
     });
   }
 
-  // Ripple coordinate tracking pada tombol
-  document.addEventListener("pointerdown", (event) => {
-    const btn = event.target.closest(".btn");
-    if (!btn) return;
-    const rect = btn.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width) * 100;
-    const y = ((event.clientY - rect.top) / rect.height) * 100;
-    btn.style.setProperty("--ripple-x", `${x.toFixed(1)}%`);
-    btn.style.setProperty("--ripple-y", `${y.toFixed(1)}%`);
-  });
-
-  // Pencarian & filter tabel
+  // Pencarian & filter tabel fasilitas
   el.searchInput.addEventListener("input", () => renderTable(prosesAnalisisLengkap()));
   el.filterCategory.addEventListener("change", () => renderTable(prosesAnalisisLengkap()));
 
-  // Tombol form & reset data awal
+  // Tombol form fasilitas & reset data awal
   el.btnToggleForm.addEventListener("click", () => {
     if (el.facilityForm.hidden) {
       openFacilityForm(null);
@@ -1262,14 +1773,11 @@ function bindEvents() {
     renderDashboard();
   });
 
-  // Aksi Edit & Hapus per baris (Event Delegation)
   el.facilityTableBody.addEventListener("click", (event) => {
     const btn = event.target.closest("button[data-action]");
     if (!btn) return;
-
     const id = Number(btn.dataset.id);
     const action = btn.dataset.action;
-
     if (action === "edit") {
       const targetItem = dataFasilitasAir.find((item) => item.id === id);
       if (targetItem) openFacilityForm(targetItem);
@@ -1280,27 +1788,77 @@ function bindEvents() {
     }
   });
 
-  el.btnClearLog.addEventListener("click", () => {
-    scenarioLogs = [];
-    renderScenarioLogs();
+  // Manual Experiment Workspace events
+  if (el.expScopeAll) {
+    el.expScopeAll.addEventListener("change", () => {
+      syncExpConfigFromForm();
+      renderExperimentChecklist();
+    });
+  }
+  if (el.expScopeSelected) {
+    el.expScopeSelected.addEventListener("change", () => {
+      syncExpConfigFromForm();
+      renderExperimentChecklist();
+    });
+  }
+  if (el.expFacilityChecklist) {
+    el.expFacilityChecklist.addEventListener("change", syncExpConfigFromForm);
+  }
+  [el.expName, el.expNotes, el.expDebitPct, el.expDurationMin, el.expFreqPct].forEach((input) => {
+    if (input) input.addEventListener("input", syncExpConfigFromForm);
   });
 
-  // Modal panduan
-  el.btnGuideModal.addEventListener("click", () => {
-    el.guideModal.hidden = false;
-  });
-  el.btnCloseGuide.addEventListener("click", () => {
-    el.guideModal.hidden = true;
-  });
+  if (el.experimentForm) {
+    el.experimentForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      runManualExperiment();
+    });
+  }
+  if (el.btnResetExpForm) el.btnResetExpForm.addEventListener("click", resetExperimentForm);
+  if (el.btnRerunExperiment) el.btnRerunExperiment.addEventListener("click", runManualExperiment);
+  if (el.btnSaveExperiment) el.btnSaveExperiment.addEventListener("click", saveCurrentExperiment);
+  if (el.btnClearExpHistory) el.btnClearExpHistory.addEventListener("click", clearAllExpHistory);
+
+  if (el.expHistoryBody) {
+    el.expHistoryBody.addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-exp-action]");
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      const act = btn.dataset.expAction;
+      if (act === "detail") openExpDetailModal(id);
+      else if (act === "edit") openExpEditModal(id);
+      else if (act === "rerun") rerunSavedExperiment(id);
+      else if (act === "delete") deleteSavedExperiment(id);
+    });
+  }
+
+  if (el.btnPrintReport) {
+    el.btnPrintReport.addEventListener("click", () => {
+      if (typeof window.print === "function") window.print();
+    });
+  }
+
+  // Modal panduan & modal detail eksperimen
+  el.btnGuideModal.addEventListener("click", () => { el.guideModal.hidden = false; });
+  el.btnCloseGuide.addEventListener("click", () => { el.guideModal.hidden = true; });
   el.guideModal.addEventListener("click", (event) => {
-    if (event.target === el.guideModal) {
-      el.guideModal.hidden = true;
-    }
+    if (event.target === el.guideModal) el.guideModal.hidden = true;
   });
+
+  if (el.btnCloseExpModal) {
+    el.btnCloseExpModal.addEventListener("click", () => { el.expModal.hidden = true; });
+  }
+  if (el.expModal) {
+    el.expModal.addEventListener("click", (event) => {
+      if (event.target === el.expModal) el.expModal.hidden = true;
+    });
+  }
 }
 
 // Inisialisasi aplikasi saat DOM siap
 document.addEventListener("DOMContentLoaded", () => {
   bindEvents();
+  applyExpConfigToForm();
   renderDashboard();
+  renderExperimentHistory();
 });
